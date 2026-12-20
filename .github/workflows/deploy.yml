@@ -1,0 +1,33 @@
+name: Publicar en GitHub Pages
+
+on:
+  # Se ejecuta cada vez que subes cambios a la rama main
+  push:
+    branches: [main]
+  # Y también a mano desde la pestaña Actions de GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+      - name: Instalar, compilar y subir la web
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
