@@ -1,0 +1,71 @@
+---
+/** Botones para filtrar la galería por categoría (los usa HojaContactos). */
+import { galeria, categorias } from '../../data/fotos';
+
+const filtros = [{ id: 'todo', nombre: 'Todo', total: galeria.length }].concat(
+  categorias.map((c) => ({ ...c, total: galeria.filter((f) => f.categoria === c.id).length })),
+);
+---
+
+<div class="filtros" role="group" aria-label="Filtrar fotos">
+  {
+    filtros.map((f) => (
+      <button type="button" data-filtro={f.id} aria-pressed={f.id === 'todo' ? 'true' : 'false'}>
+        {f.nombre} <span>{f.total}</span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .filtros {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .filtros::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    flex: none;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--ln);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.35s;
+  }
+
+  @media (hover: hover) {
+    button:not([aria-pressed='true']):hover {
+      border-color: var(--fg);
+      background: color-mix(in srgb, var(--fg) 8%, transparent);
+    }
+  }
+
+  button span {
+    opacity: 0.6;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (max-width: 899px) {
+    .filtros {
+      margin-inline: -20px;
+      padding-inline: 20px;
+    }
+  }
+</style>

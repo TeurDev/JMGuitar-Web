@@ -1,0 +1,415 @@
+---
+/**
+ * Galería como hoja de contactos de película: filtros por categoría,
+ * número de fotograma en cada foto y visor a pantalla completa (<dialog>).
+ */
+import { Image, getImage } from 'astro:assets';
+import Icono from '../Icono.astro';
+import { galeria } from '../../data/fotos';
+
+// Versión grande de cada foto para el visor
+const fotos = await Promise.all(
+  galeria.map(async (foto, i) => {
+    const grande = await getImage({ src: foto.src, width: Math.min(1600, foto.src.width), format: 'webp' });
+    return { ...foto, codigo: `${String(i + 1).padStart(2, '0')}A`, grande: grande.src };
+  }),
+);
+
+---
+
+<section class="wrap contenedor" aria-label="Fotos">
+  <div class="hoja">
+    <div class="dientes" aria-hidden="true"></div>
+    <ul class="rejilla" role="list" id="rejilla">
+      {
+        fotos.map((f, i) => (
+          <li data-categoria={f.categoria}>
+            <button type="button" class="celda" data-indice={i} data-grande={f.grande} data-codigo={f.codigo} data-alt={f.alt} data-descripcion={f.descripcion} aria-label={`Ver la foto ${f.codigo} en grande`}>
+              <span class="codigo">{f.codigo}</span>
+              <Image src={f.src} alt={f.alt} widths={[240, 400, 600]} sizes="(max-width: 899px) 33vw, 300px" loading="lazy" class="con-filtro" />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="dientes" aria-hidden="true"></div>
+  </div>
+</section>
+
+<dialog class="visor" id="visor" aria-label="Foto en grande">
+  <button type="button" class="redondo cerrar" data-visor="cerrar" aria-label="Cerrar"><Icono nombre="cerrar" /></button>
+  <figure class="marco">
+    <div class="escenario" id="visor-escenario">
+      <img id="visor-foto" alt="" class="con-filtro" draggable="false" />
+    </div>
+    <!-- El hueco del texto existe siempre: con o sin descripción, nada se mueve -->
+    <figcaption class="descripcion" id="visor-texto"></figcaption>
+  </figure>
+  <div class="controles">
+    <button type="button" class="redondo" data-visor="anterior" aria-label="Foto anterior"><Icono nombre="flecha-izq" /></button>
+    <span id="visor-pos"></span>
+    <button type="button" class="redondo" data-visor="siguiente" aria-label="Foto siguiente"><Icono nombre="flecha-der" /></button>
+  </div>
+  <p class="pista-gesto solo-movil" aria-hidden="true">Desliza para pasar · arriba o abajo para cerrar</p>
+</dialog>
+
+<style>
+  .contenedor {
+    padding-bottom: 96px;
+  }
+
+  .hoja {
+    padding: 32px;
+    border-radius: 4px;
+    background: #0b0806;
+  }
+
+  .dientes {
+    height: 12px;
+    background: repeating-linear-gradient(90deg, transparent 0 12px, #2a221c 12px 26px);
+  }
+
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px 22px;
+    margin: 26px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rejilla li[hidden] {
+    display: none;
+  }
+
+  .celda {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: zoom-in;
+  }
+
+  .codigo {
+    font: 500 12px/1 ui-monospace, Menlo, monospace;
+    letter-spacing: 0.1em;
+    color: #c9a77a;
+  }
+
+  .celda :global(img) {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    transition:
+      transform 0.5s,
+      filter 0.7s;
+  }
+
+  .celda:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  /* Visor: foto en una caja de tamaño fijo + hueco fijo para el texto, así los botones no saltan */
+  .visor {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    overflow: hidden;
+    border: 0;
+    background: rgb(5 4 3 / calc(0.96 * var(--opacidad, 1)));
+    color: #f2e6d0;
+  }
+
+  .visor[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    justify-items: center;
+    gap: 14px;
+    padding-top: 72px;
+  }
+
+  .visor::backdrop {
+    background: rgb(5 4 3 / 0.6);
+  }
+
+  .marco {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 14px;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .escenario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    touch-action: none;
+  }
+
+  .escenario img {
+    max-width: min(100%, 1000px);
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: opacity 0.25s;
+    will-change: transform;
+  }
+
+  .escenario img.cambiando {
+    opacity: 0;
+  }
+
+  .descripcion {
+    display: -webkit-box;
+    width: min(100%, 640px);
+    height: calc(2 * 1.5em);
+    margin: 0 auto;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+    color: rgb(242 230 208 / 0.82);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .redondo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgb(242 230 208 / 0.3);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  @media (hover: hover) {
+    .redondo:hover {
+      border-color: #f2e6d0;
+      background: rgb(242 230 208 / 0.08);
+    }
+  }
+
+  .cerrar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+
+  .controles {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font: 500 13px ui-monospace, Menlo, monospace;
+  }
+
+  .pista-gesto {
+    margin: 0;
+    font-size: 12px;
+    color: rgb(242 230 208 / 0.5);
+  }
+
+  @media (max-width: 899px) {
+    .contenedor {
+      padding-inline: 0;
+      padding-bottom: 0;
+    }
+
+    .hoja {
+      padding: 18px 14px;
+      border-radius: 0;
+    }
+
+    .rejilla {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 8px;
+      margin: 16px 0;
+    }
+
+    .codigo {
+      font-size: 11px;
+    }
+
+    .visor[open] {
+      gap: 10px;
+      padding: 64px 10px 14px;
+    }
+
+    .descripcion {
+      font-size: 14px;
+    }
+
+    /* con 3 columnas, que no quede una foto sola en la última fila */
+    .rejilla li:nth-child(3n + 1):last-child {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const items = [...document.querySelectorAll<HTMLLIElement>('#rejilla li')];
+  const visor = document.getElementById('visor') as HTMLDialogElement | null;
+  const escenario = document.getElementById('visor-escenario');
+  const foto = document.getElementById('visor-foto') as HTMLImageElement | null;
+  const texto = document.getElementById('visor-texto');
+  const pos = document.getElementById('visor-pos');
+  const reduceMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let visibles: HTMLButtonElement[] = [];
+  let actual = 0;
+
+  function filtrar(id: string) {
+    botonesFiltro.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === id)));
+    items.forEach((li) => (li.hidden = id !== 'todo' && li.dataset.categoria !== id));
+    visibles = items.filter((li) => !li.hidden && li.offsetParent !== null).map((li) => li.querySelector('button')!);
+  }
+
+  /** Precarga la foto anterior y la siguiente para que el cambio sea instantáneo. */
+  function precargar() {
+    [-1, 1].forEach((d) => {
+      const b = visibles[(actual + d + visibles.length) % visibles.length];
+      if (b?.dataset.grande) new Image().src = b.dataset.grande;
+    });
+  }
+
+  function mostrar(i: number) {
+    if (!foto || !pos || !texto || !visibles.length) return;
+    actual = (i + visibles.length) % visibles.length;
+    const b = visibles[actual];
+    foto.src = b.dataset.grande ?? '';
+    foto.alt = b.dataset.alt ?? '';
+    texto.textContent = b.dataset.descripcion ?? '';
+    pos.textContent = `${b.dataset.codigo} · ${actual + 1} / ${visibles.length}`;
+    precargar();
+  }
+
+  /** Cambia de foto con un pequeño fundido (botones y teclado). */
+  function cambiar(d: number) {
+    if (!foto || reduceMovimiento) return mostrar(actual + d);
+    foto.classList.add('cambiando');
+    setTimeout(() => {
+      mostrar(actual + d);
+      foto.style.transform = `translateX(${d * 30}px)`;
+      requestAnimationFrame(() => {
+        foto.style.transition = 'opacity .25s, transform .35s cubic-bezier(.2,.7,.2,1)';
+        foto.classList.remove('cambiando');
+        foto.style.transform = '';
+        setTimeout(() => (foto.style.transition = ''), 400);
+      });
+    }, 180);
+  }
+
+  botonesFiltro.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filtro ?? 'todo')));
+
+  document.getElementById('rejilla')?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('.celda');
+    if (!b || !visor) return;
+    mostrar(visibles.indexOf(b));
+    visor.showModal();
+  });
+
+  visor?.addEventListener('click', (e) => {
+    const accion = (e.target as Element).closest<HTMLElement>('[data-visor]')?.dataset.visor;
+    if (accion === 'cerrar' || e.target === visor || e.target === escenario) visor.close();
+    if (accion === 'anterior') cambiar(-1);
+    if (accion === 'siguiente') cambiar(1);
+  });
+
+  visor?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') cambiar(-1);
+    if (e.key === 'ArrowRight') cambiar(1);
+  });
+
+  visor?.addEventListener('close', () => {
+    visor.style.removeProperty('--opacidad');
+    if (foto) foto.style.transform = '';
+  });
+
+  /*
+   * Gestos con el dedo:
+   * - a la izquierda o a la derecha: la foto sigue al dedo y pasa a la siguiente o la anterior;
+   * - hacia arriba o hacia abajo: la foto se va y el visor se cierra.
+   */
+  if (visor && escenario && foto) {
+    let gesto: { x: number; y: number; eje: 'x' | 'y' | null; id: number } | null = null;
+
+    const animar = (transform: string, ms: number) =>
+      new Promise<void>((listo) => {
+        foto.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.2,1), opacity ${ms}ms`;
+        foto.style.transform = transform;
+        setTimeout(() => {
+          foto.style.transition = '';
+          listo();
+        }, ms);
+      });
+
+    escenario.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      gesto = { x: e.clientX, y: e.clientY, eje: null, id: e.pointerId };
+      try {
+        escenario.setPointerCapture(e.pointerId);
+      } catch {
+        // sin captura también funciona
+      }
+    });
+
+    escenario.addEventListener('pointermove', (e) => {
+      if (!gesto || e.pointerId !== gesto.id) return;
+      const dx = e.clientX - gesto.x;
+      const dy = e.clientY - gesto.y;
+      if (!gesto.eje && Math.hypot(dx, dy) > 10) gesto.eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (gesto.eje === 'x') {
+        foto.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+      } else if (gesto.eje === 'y') {
+        foto.style.transform = `translateY(${dy}px) scale(${1 - Math.min(Math.abs(dy) / 1500, 0.15)})`;
+        visor.style.setProperty('--opacidad', String(Math.max(0.35, 1 - Math.abs(dy) / 400)));
+      }
+    });
+
+    const terminar = async (e: PointerEvent) => {
+      if (!gesto || e.pointerId !== gesto.id) return;
+      const dx = e.clientX - gesto.x;
+      const dy = e.clientY - gesto.y;
+      const eje = gesto.eje;
+      gesto = null;
+      const ancho = window.innerWidth;
+
+      if (eje === 'x' && Math.abs(dx) > Math.min(90, ancho * 0.22)) {
+        const d = dx < 0 ? 1 : -1;
+        await animar(`translateX(${-d * ancho}px)`, 220);
+        mostrar(actual + d);
+        foto.style.transform = `translateX(${d * ancho * 0.6}px)`;
+        await new Promise(requestAnimationFrame);
+        await animar('translateX(0)', 300);
+      } else if (eje === 'y' && Math.abs(dy) > 90) {
+        await animar(`translateY(${Math.sign(dy) * window.innerHeight}px)`, 220);
+        visor.close();
+      } else {
+        visor.style.removeProperty('--opacidad');
+        await animar('', 250);
+      }
+    };
+
+    escenario.addEventListener('pointerup', terminar);
+    escenario.addEventListener('pointercancel', terminar);
+  }
+
+  filtrar('todo');
+</script>

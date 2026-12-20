@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import FotoPorEstilo from '../components/FotoPorEstilo.astro';
+import Icono from '../components/Icono.astro';
+import { fotoContacto } from '../data/fotos';
+import { site, enlaceWhatsApp, oHueco } from '../data/site';
+
+const pistas = {
+  bolo: 'Fecha, lugar y tipo de evento (concierto, boda, evento privado…)',
+  clases: 'Tu nivel, qué estilo te gusta y si prefieres presencial u online',
+};
+---
+
+<Base pagina="contacto" titulo="Contacto" descripcion="Contrata a Jota Martínez para tu bolo o pregunta por las clases de guitarra.">
+  <section class="contacto">
+    <div class="wrap fila">
+      <div class="principal">
+        <p class="antetitulo">Contacto</p>
+        <h1 class="display titulo-xl sube">Hablemos.</h1>
+        <p class="tenue bajada solo-escritorio">Cuéntame qué necesitas y te respondo lo antes posible.</p>
+
+        <form id="formulario" class="formulario" novalidate data-numero={site.whatsapp} data-email={site.email} data-pistas={JSON.stringify(pistas)}>
+          <fieldset class="motivo">
+            <legend class="sr-only">¿Por qué escribes?</legend>
+            <label>
+              <input type="radio" name="motivo" value="bolo" checked />
+              <span><b>Un bolo</b><small>Conciertos, eventos y sesiones</small></span>
+            </label>
+            <label>
+              <input type="radio" name="motivo" value="clases" />
+              <span><b>Clases</b><small>Jazz, blues, rock y lo que haga falta</small></span>
+            </label>
+          </fieldset>
+
+          <label class="campo">
+            Nombre
+            <input type="text" name="nombre" id="c-nombre" autocomplete="name" placeholder="Tu nombre" />
+          </label>
+          <label class="campo">
+            Mensaje
+            <textarea name="mensaje" id="c-mensaje" rows="5" placeholder={pistas.bolo}></textarea>
+          </label>
+
+          <div class="acciones">
+            <a class="boton" id="enviar-whatsapp" href={enlaceWhatsApp()}><Icono nombre="whatsapp" />Enviar por WhatsApp</a>
+            <a class="boton-linea" id="enviar-email" href={`mailto:${site.email}`}><Icono nombre="email" />Enviar por email</a>
+          </div>
+          <p class="tenue aviso">Se abre WhatsApp o tu correo con el mensaje ya escrito.</p>
+        </form>
+      </div>
+
+      <aside class="lateral solo-escritorio">
+        <FotoPorEstilo fotos={fotoContacto} sizes="400px" anchos={[400, 800]} class="foto" claseFoto="con-filtro" />
+        <ul class="directo" role="list">
+          <li>
+            <a href={enlaceWhatsApp()}><Icono nombre="whatsapp" tamano={22} /><span><small>WhatsApp</small>{oHueco(site.whatsapp && `+${site.whatsapp}`, 'Teléfono')}</span></a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`}><Icono nombre="email" tamano={22} /><span><small>Email</small>{oHueco(site.email, 'Email')}</span></a>
+          </li>
+          <li>
+            <a href={site.redes.instagram.url}><Icono nombre="instagram" tamano={22} /><span><small>Instagram</small>{site.redes.instagram.usuario}</span></a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 64px;
+    padding-block: 32px 104px;
+  }
+
+  .principal {
+    display: flex;
+    flex: 999 1 560px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .bajada {
+    max-width: 520px;
+    margin: 0;
+    font-size: 19px;
+  }
+
+  .formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .motivo {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .motivo label {
+    position: relative;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .motivo input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .motivo span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 20px 22px;
+    border: 1px solid var(--fg);
+    border-radius: 16px;
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+
+  .motivo b {
+    font-size: 19px;
+  }
+
+  .motivo small {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  .motivo input:checked + span {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .motivo input:focus-visible + span {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .campo input,
+  .campo textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 14px 16px;
+    border: 1px solid var(--ln);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--fg);
+    font: 16px 'Inter Variable', system-ui, sans-serif;
+  }
+
+  .campo input:focus,
+  .campo textarea:focus {
+    outline: 2px solid var(--ac);
+    outline-offset: 1px;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .aviso {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .lateral {
+    display: flex;
+    flex: 1 1 340px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .lateral :global(.foto img) {
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+  }
+
+  .directo {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .directo a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 16px;
+    border-top: 1px solid var(--ln);
+    text-decoration: none;
+  }
+
+  .directo li:last-child a {
+    border-bottom: 1px solid var(--ln);
+  }
+
+  .directo small {
+    display: block;
+    font-size: 12px;
+    color: var(--mu);
+  }
+
+  @media (max-width: 899px) {
+    .fila {
+      padding-block: 16px 40px;
+    }
+
+    .motivo span {
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      padding: 14px 10px;
+    }
+
+    .motivo small {
+      display: none;
+    }
+
+    .acciones {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('formulario') as HTMLFormElement | null;
+
+  if (form) {
+    const numero = form.dataset.numero ?? '';
+    const email = form.dataset.email ?? '';
+    const pistas = JSON.parse(form.dataset.pistas ?? '{}') as Record<string, string>;
+    const nombre = form.querySelector<HTMLInputElement>('#c-nombre')!;
+    const mensaje = form.querySelector<HTMLTextAreaElement>('#c-mensaje')!;
+    const whatsapp = document.getElementById('enviar-whatsapp') as HTMLAnchorElement;
+    const correo = document.getElementById('enviar-email') as HTMLAnchorElement;
+
+    const motivo = () => (new FormData(form).get('motivo') as string) || 'bolo';
+
+    const redactar = () => {
+      const esBolo = motivo() === 'bolo';
+      let texto = `Hola Jota, soy ${nombre.value.trim() || '[tu nombre]'}. ${esBolo ? 'Te escribo por un bolo.' : 'Te escribo por las clases de guitarra.'}`;
+      if (mensaje.value.trim()) texto += `\n\n${mensaje.value.trim()}`;
+      whatsapp.href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+      correo.href = `mailto:${email}?subject=${encodeURIComponent(esBolo ? 'Contratación' : 'Clases de guitarra')}&body=${encodeURIComponent(texto)}`;
+      mensaje.placeholder = pistas[motivo()] ?? '';
+    };
+
+    form.addEventListener('input', redactar);
+    form.addEventListener('change', redactar);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    redactar();
+  }
+</script>

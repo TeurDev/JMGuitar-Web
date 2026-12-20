@@ -1,0 +1,46 @@
+---
+import Icono from '../Icono.astro';
+import { enlaceWhatsApp } from '../../data/site';
+import { rutas } from '../../lib/url';
+---
+
+<section class="hablemos">
+  <div class="wrap">
+    <h2 class="display titulo-xl revela">Hablemos.</h2>
+    <div class="acciones revela">
+      <a href={enlaceWhatsApp()} class="boton"><Icono nombre="whatsapp" />WhatsApp</a>
+      <a href={rutas.contacto} class="boton-linea">Escribir un mensaje</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wrap {
+    padding-block: 140px 40px;
+  }
+
+  h2 {
+    margin-bottom: 40px;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .acciones a {
+    min-height: 56px;
+    font-size: 17px;
+  }
+
+  @media (max-width: 899px) {
+    .wrap {
+      padding-top: 56px;
+    }
+
+    .acciones {
+      flex-direction: column;
+    }
+  }
+</style>

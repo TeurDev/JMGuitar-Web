@@ -1,0 +1,149 @@
+---
+import Icono from './Icono.astro';
+import Tira from './Tira.astro';
+import { site } from '../data/site';
+import { tiraInstagram } from '../data/fotos';
+
+const otras = [
+  { nombre: 'YouTube', icono: 'youtube', url: site.redes.youtube },
+  { nombre: 'TikTok', icono: 'tiktok', url: site.redes.tiktok },
+] as const;
+---
+
+<footer class="pie">
+  <div class="wrap">
+    <div class="redes">
+      <a class="instagram" href={site.redes.instagram.url}>
+        <span class="circulo"><Icono nombre="instagram" tamano={28} grosor={2.3} /></span>
+        <span>
+          <small class="tenue">Instagram</small>
+          <span class="display usuario">{site.redes.instagram.usuario}</span>
+        </span>
+      </a>
+      <div class="otras">
+        <span class="tenue">También en</span>
+        {
+          otras.map((r) => (
+            <a href={r.url || '#'} aria-label={r.url ? r.nombre : `${r.nombre} (enlace pendiente)`}>
+              <Icono nombre={r.icono} tamano={22} grosor={2.2} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <Tira fotos={tiraInstagram} variante="instagram" velocidad={-16} class="tira-pie" />
+
+    <div class="legal">
+      <span>© {new Date().getFullYear()} {site.nombre}</span>
+      <span>Bolos · Sesiones · Clases de guitarra</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    border-top: 1px solid var(--ln);
+  }
+
+  /* Abajo deja sitio al botón de volver arriba */
+  .pie .wrap {
+    padding-block: 48px 88px;
+  }
+
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .instagram {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+  }
+
+  .circulo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--ac);
+    color: var(--on-ac);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.45s;
+  }
+
+  small {
+    display: block;
+    font-size: 13px;
+  }
+
+  .usuario {
+    font-size: calc(clamp(24px, 3vw, 40px) * var(--k2));
+    overflow-wrap: anywhere;
+  }
+
+  .otras {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .otras a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--ln);
+    border-radius: 50%;
+    transition:
+      border-color 0.35s,
+      background-color 0.35s;
+  }
+
+  @media (hover: hover) {
+    .instagram:hover .circulo {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 22%, transparent);
+      transform: rotate(-8deg);
+    }
+
+    .otras a:hover {
+      border-color: var(--fg);
+      background: color-mix(in srgb, var(--fg) 8%, transparent);
+    }
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ln);
+    font-size: 13px;
+    color: var(--mu);
+  }
+
+  @media (max-width: 899px) {
+    .redes {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .pie :global(.tira-pie) {
+      margin-inline: -20px;
+    }
+  }
+</style>

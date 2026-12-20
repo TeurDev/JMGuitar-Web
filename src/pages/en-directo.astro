@@ -1,0 +1,145 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EntradaPagina from '../components/EntradaPagina.astro';
+import Agenda from '../components/directo/Agenda.astro';
+import BandaContacto from '../components/BandaContacto.astro';
+import { fotoFoco, fotos } from '../data/fotos';
+import { trayectoria } from '../data/trayectoria';
+import { rutas } from '../lib/url';
+---
+
+<Base pagina="directo" titulo="En directo" descripcion="Próximos bolos de Jota Martínez y escenarios, artistas y festivales en los que ha tocado.">
+  <EntradaPagina antetitulo="Agenda" titulo="En directo" texto="Dónde va a sonar y dónde ha sonado." fotos={fotoFoco} />
+  <Agenda />
+
+  <section class="trayectoria">
+    <div class="wrap fila">
+      <div class="cabeza revela">
+        <p class="antetitulo">Trayectoria</p>
+        <h2 class="display titulo-seccion">Ya ha sonado en</h2>
+        <p class="tenue">Escenarios, artistas y festivales.</p>
+      </div>
+      <ul class="hitos revela" role="list">
+        {
+          trayectoria.map((t) => (
+            <li>
+              <span class="display">{t.nombre}</span>
+              <span class="tenue">{t.detalle}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={rutas.contacto} class="boton solo-movil contratar">Contratar</a>
+    </div>
+    <div class="wrap fotos solo-escritorio">
+      {
+        [fotos.escenario1, fotos.escenario2].map((f) => (
+          <div class="marco escenario revela">
+            <Image src={f.src} alt={f.alt} widths={[440, 880]} sizes="440px" loading="lazy" />
+          </div>
+        ))
+      }
+      <div class="marco revela">
+        <Image src={fotos.directoLateral.src} alt={fotos.directoLateral.alt} widths={[440, 880]} sizes="440px" loading="lazy" class="con-filtro" />
+      </div>
+    </div>
+  </section>
+
+  <BandaContacto titulo="¿Tienes un bolo en mente?" texto="Escríbeme y lo hablamos: conciertos, eventos privados y sesiones de estudio." />
+</Base>
+
+<style>
+  .trayectoria {
+    background: var(--bg-2);
+    transition: background-color 0.7s;
+  }
+
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+    padding-block: 112px;
+  }
+
+  .cabeza {
+    display: flex;
+    flex: 1 1 360px;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cabeza p {
+    margin: 0;
+  }
+
+  .hitos {
+    flex: 2 1 560px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hitos li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 22px;
+    border-top: 1px solid var(--ln);
+  }
+
+  .hitos .display {
+    font-size: calc(clamp(28px, 4vw, 52px) * var(--k2));
+    line-height: 1;
+  }
+
+  .hitos .tenue {
+    font-size: 14px;
+  }
+
+  .fotos {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 112px;
+  }
+
+  .marco {
+    position: relative;
+    flex: 1;
+    height: 440px;
+    overflow: hidden;
+  }
+
+  .marco :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .escenario :global(img) {
+    filter: var(--filtro-escenario);
+    transition: filter 0.7s;
+  }
+
+  .escenario::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #e8892b;
+    mix-blend-mode: multiply;
+    opacity: var(--tinte);
+    transition: opacity 0.7s;
+  }
+
+  .contratar {
+    width: 100%;
+  }
+
+  @media (max-width: 899px) {
+    .fila {
+      padding-block: 44px;
+    }
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import EntradaPagina from '../components/EntradaPagina.astro';
+import FiltrosGaleria from '../components/galeria/FiltrosGaleria.astro';
+import HojaContactos from '../components/galeria/HojaContactos.astro';
+import BandaContacto from '../components/BandaContacto.astro';
+---
+
+<Base pagina="galeria" titulo="Galería" descripcion="Fotos de Jota Martínez en directo, en estudio y en siluetas.">
+  <EntradaPagina antetitulo="Hoja de contactos" titulo="Galería" texto="Directo, estudio y siluetas. Pincha una foto para verla en grande." textoSoloEscritorio>
+    <FiltrosGaleria />
+  </EntradaPagina>
+  <HojaContactos />
+  <BandaContacto titulo="¿Hablamos?" texto="Bolos, sesiones y clases de guitarra." />
+</Base>

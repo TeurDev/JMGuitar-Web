@@ -1,0 +1,120 @@
+---
+/**
+ * Tira de fotos que se mueve sola y se arrastra.
+ * - variante "carrete": negativo de película, fotos verticales con el filtro del estilo.
+ * - variante "instagram": cuadradas, sin filtro, cada una enlaza al perfil.
+ */
+import { Image } from 'astro:assets';
+import type { Foto } from '../data/fotos';
+import { site } from '../data/site';
+
+interface Props {
+  fotos: Foto[];
+  variante?: 'carrete' | 'instagram';
+  /** Píxeles por segundo (negativo: hacia la izquierda). */
+  velocidad?: number;
+  class?: string;
+}
+
+const { fotos, variante = 'carrete', velocidad = 22, class: clase } = Astro.props;
+const dobles = [...fotos, ...fotos]; // contenido duplicado para un bucle sin saltos
+const esIg = variante === 'instagram';
+---
+
+<div class:list={['contenedor', variante, clase]}>
+  {!esIg && <div class="dientes" aria-hidden="true" />}
+  <div class="tira" data-velocidad={velocidad} data-pausa={esIg ? '' : undefined}>
+    <ul class="pista" role="list">
+      {
+        dobles.map((foto, i) => (
+          <li aria-hidden={i >= fotos.length ? 'true' : undefined}>
+            {esIg ? (
+              <a href={site.redes.instagram.url} draggable="false" tabindex={i >= fotos.length ? -1 : undefined} aria-label="Ver en Instagram">
+                <Image src={foto.src} alt="" width={340} height={340} densities={[1, 1.5]} fit="cover" loading="lazy" draggable="false" />
+              </a>
+            ) : (
+              <Image src={foto.src} alt={i < fotos.length ? foto.alt : ''} width={300} height={440} densities={[1, 2]} fit="cover" loading="lazy" draggable="false" class="con-filtro" />
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {!esIg && <div class="dientes" aria-hidden="true" />}
+</div>
+
+<style>
+  .carrete {
+    padding-block: 26px;
+    background: #0b0806;
+  }
+
+  .dientes {
+    height: 12px;
+    background: repeating-linear-gradient(90deg, transparent 0 12px, #2a221c 12px 26px);
+  }
+
+  .tira {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .tira::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carrete .tira {
+    margin-block: 14px;
+  }
+
+  .pista {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tira :global(img) {
+    user-select: none;
+    -webkit-user-drag: none;
+    object-fit: cover;
+  }
+
+  .carrete :global(img) {
+    width: 300px;
+    height: 440px;
+    margin-right: 14px;
+  }
+
+  .instagram :global(img) {
+    width: 168px;
+    height: 168px;
+    margin-right: 10px;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 899px) {
+    .carrete :global(img) {
+      width: 200px;
+      height: 290px;
+      margin-right: 10px;
+    }
+
+    .dientes {
+      height: 10px;
+    }
+
+    .instagram :global(img) {
+      width: 110px;
+      height: 110px;
+      margin-right: 8px;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/tiras';
+</script>

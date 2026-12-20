@@ -1,0 +1,90 @@
+---
+import '@fontsource/fraunces/latin-500-italic.css';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/alfa-slab-one/latin-400.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+
+import Cabecera from '../components/Cabecera.astro';
+import type { Pagina } from '../lib/paginas';
+import Pie from '../components/Pie.astro';
+import VolverArriba from '../components/VolverArriba.astro';
+import { site } from '../data/site';
+import { estiloPorDefecto } from '../lib/estilos';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  pagina: Pagina;
+}
+
+const { titulo, descripcion = site.descripcion, pagina } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${site.nombre}` : `${site.nombre} · ${site.oficio}`;
+const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const imagenSocial = Astro.site ? new URL('og.jpg', Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="es" data-estilo={estiloPorDefecto}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    {canonica && <link rel="canonical" href={canonica} />}
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#120c08" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    {imagenSocial && <meta property="og:image" content={imagenSocial} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Aplica el estilo guardado antes de pintar, para que no haya parpadeo -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var e = localStorage.getItem('jm-estilo');
+          if (e === 'jazz' || e === 'blues' || e === 'rock') d.dataset.estilo = e;
+        } catch (x) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="grano" aria-hidden="true"></div>
+    <Cabecera actual={pagina} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+    <VolverArriba />
+
+    <script>
+      import '../scripts/estilo';
+      import '../scripts/revelar';
+    </script>
+  </body>
+</html>
+
+<style>
+  .saltar {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--ac);
+    color: var(--on-ac);
+    font-weight: 600;
+  }
+
+  .saltar:focus {
+    top: 16px;
+  }
+</style>

@@ -1,0 +1,368 @@
+---
+/**
+ * Agenda completa. Enseña los bolos de 4 en 4: el bloque no crece, se pasa de página
+ * con los botones o deslizando el dedo. Sin fechas, muestra un aviso con enlace a Instagram.
+ */
+import Icono from '../Icono.astro';
+import Tickets from '../Tickets.astro';
+import { proximosBolos, fechaBolo, enGrupos } from '../../data/bolos';
+import { site } from '../../data/site';
+import { rutas } from '../../lib/url';
+
+const POR_PAGINA = 4;
+const bolos = proximosBolos();
+const paginas = enGrupos(bolos, POR_PAGINA);
+---
+
+<section class="agenda">
+  <div class="wrap">
+    <div class="cabeza">
+      <h2 class="display titulo-seccion">Próximos bolos</h2>
+      <p class="tenue">{bolos.length ? `${bolos.length} ${bolos.length === 1 ? 'fecha anunciada' : 'fechas anunciadas'}` : 'Sin fechas anunciadas'}</p>
+    </div>
+
+    {
+      bolos.length > 0 ? (
+        <div class="paginado" id="agenda" data-por-pagina={POR_PAGINA} data-total={bolos.length}>
+          <div class="ventana">
+            <div class="pista">
+              {paginas.map((pagina, p) => (
+                <ul class="pagina" role="list" aria-label={`Fechas ${p * POR_PAGINA + 1} a ${p * POR_PAGINA + pagina.length}`} inert={p > 0}>
+                  {pagina.map((b) => {
+                    const { dia, mes, anio } = fechaBolo(b);
+                    return (
+                      <li class="bolo">
+                        <div class="fecha">
+                          <span class="display">{dia}</span>
+                          <small>
+                            {mes} <span class="anio">{anio}</span>
+                          </small>
+                        </div>
+                        <div class="lugar">
+                          <span class="sala">{b.sala}</span>
+                          <span class="tenue">
+                            {b.ciudad}
+                            {b.detalle && ` · ${b.detalle}`}
+                          </span>
+                        </div>
+                        <a class="boton-linea entradas con-tickets" href={b.entradas || rutas.contacto}>
+                          <Tickets />
+                          Entradas
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ))}
+            </div>
+          </div>
+
+          {paginas.length > 1 && (
+            <div class="controles">
+              <button type="button" class="boton-linea flecha" data-ir="-1" aria-label="Fechas anteriores" disabled>
+                <Icono nombre="flecha-izq" />
+              </button>
+              <p class="indicador" aria-live="polite">
+                <span data-rango>1–{paginas[0].length}</span> de {bolos.length}
+              </p>
+              <button type="button" class="boton-linea" data-ir="1">
+                <span data-texto-siguiente>
+                  Ver {paginas[1].length} {paginas[1].length === 1 ? 'fecha' : 'fechas'} más
+                </span>
+                <Icono nombre="flecha-der" />
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div class="vacia">
+          <p class="display">Nuevas fechas muy pronto</p>
+          <p class="tenue">Las primeras en enterarse, en Instagram.</p>
+          <a class="boton" href={site.redes.instagram.url}>
+            <Icono nombre="instagram" />
+            Seguir en Instagram
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .wrap {
+    padding-bottom: 96px;
+  }
+
+  .cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .cabeza p {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  /* Páginas en fila: solo se ve una; el alto es el de la página más alta, así no salta */
+  .ventana {
+    overflow: hidden;
+  }
+
+  .pista {
+    display: flex;
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+
+  .pagina {
+    flex: 0 0 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity 0.5s;
+  }
+
+  .pagina[inert] {
+    opacity: 0.25;
+  }
+
+  /* Sin JavaScript: todas las fechas, una debajo de otra */
+  :global(html:not(.js)) .pista {
+    display: block;
+  }
+
+  :global(html:not(.js)) .pagina[inert] {
+    opacity: 1;
+  }
+
+  .bolo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding-block: 26px;
+    border-top: 1px solid var(--ln);
+  }
+
+  .fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 140px;
+  }
+
+  .fecha .display {
+    font-size: 56px;
+    line-height: 1;
+    color: var(--ac);
+  }
+
+  .fecha small {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--mu);
+  }
+
+  .anio {
+    margin-left: 4px;
+    color: var(--fg);
+  }
+
+  .lugar {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sala {
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .entradas {
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 14px;
+  }
+
+  /* Controles de página */
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 18px;
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--ln);
+  }
+
+  .controles :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .flecha {
+    width: 48px;
+    padding: 0;
+  }
+
+  .controles button:disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .indicador {
+    min-width: 72px;
+    margin: 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--mu);
+  }
+
+  :global(html:not(.js)) .controles {
+    display: none;
+  }
+
+  .vacia {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 48px 36px;
+    border: 1px dashed var(--ln);
+    border-radius: 16px;
+  }
+
+  .vacia p {
+    margin: 0;
+  }
+
+  .vacia .display {
+    font-size: calc(48px * var(--k2));
+  }
+
+  @media (max-width: 899px) {
+    .wrap {
+      padding-bottom: 44px;
+    }
+
+    .bolo {
+      flex-wrap: nowrap;
+      gap: 16px;
+      padding-block: 18px;
+    }
+
+    .fecha {
+      flex: none;
+      gap: 8px;
+      width: 76px;
+    }
+
+    .fecha .display {
+      font-size: 34px;
+    }
+
+    .fecha small {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+
+    .anio {
+      display: block;
+      margin: 2px 0 0;
+    }
+
+    .sala {
+      font-size: 17px;
+    }
+
+    .lugar .tenue {
+      font-size: 13px;
+    }
+
+    .entradas {
+      flex: none;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+
+    .controles {
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 20px;
+    }
+
+    .vacia {
+      padding: 28px 22px;
+    }
+
+    .vacia .boton {
+      align-self: stretch;
+    }
+  }
+</style>
+
+<script>
+  const agenda = document.getElementById('agenda');
+
+  if (agenda) {
+    const pista = agenda.querySelector<HTMLElement>('.pista')!;
+    const paginas = [...agenda.querySelectorAll<HTMLElement>('.pagina')];
+    const anterior = agenda.querySelector<HTMLButtonElement>('[data-ir="-1"]');
+    const siguiente = agenda.querySelector<HTMLButtonElement>('[data-ir="1"]');
+    const rango = agenda.querySelector('[data-rango]');
+    const textoSiguiente = agenda.querySelector('[data-texto-siguiente]');
+    const porPagina = Number(agenda.dataset.porPagina);
+    const total = Number(agenda.dataset.total);
+    let actual = 0;
+
+    const ir = (n: number) => {
+      if (n < 0 || n >= paginas.length) return;
+      actual = n;
+      pista.style.transform = `translateX(${-100 * n}%)`;
+      paginas.forEach((p, i) => (p.inert = i !== n));
+
+      const desde = n * porPagina + 1;
+      const hasta = Math.min(total, desde + porPagina - 1);
+      if (rango) rango.textContent = `${desde}–${hasta}`;
+      if (anterior) anterior.disabled = n === 0;
+
+      if (siguiente && textoSiguiente) {
+        const ultima = n === paginas.length - 1;
+        siguiente.disabled = ultima;
+        const proximas = ultima ? 0 : Math.min(porPagina, total - hasta);
+        textoSiguiente.textContent = ultima ? 'No hay más fechas' : `Ver ${proximas} ${proximas === 1 ? 'fecha' : 'fechas'} más`;
+      }
+    };
+
+    anterior?.addEventListener('click', () => ir(actual - 1));
+    siguiente?.addEventListener('click', () => ir(actual + 1));
+
+    // En el móvil, también se pasa de página deslizando el dedo
+    let inicio: { x: number; y: number } | null = null;
+    pista.addEventListener('touchstart', (e) => (inicio = { x: e.touches[0].clientX, y: e.touches[0].clientY }), { passive: true });
+    pista.addEventListener(
+      'touchend',
+      (e) => {
+        if (!inicio) return;
+        const dx = e.changedTouches[0].clientX - inicio.x;
+        const dy = e.changedTouches[0].clientY - inicio.y;
+        inicio = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(actual + (dx < 0 ? 1 : -1));
+      },
+      { passive: true },
+    );
+  }
+</script>

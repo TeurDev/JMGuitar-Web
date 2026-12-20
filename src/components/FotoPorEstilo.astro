@@ -1,0 +1,40 @@
+---
+/**
+ * Pinta las tres versiones de una foto (jazz, blues, rock) y el CSS muestra solo la del estilo activo.
+ * Las de los estilos que no se ven cargan en diferido, así no gastan datos hasta que se eligen.
+ */
+import { Image } from 'astro:assets';
+import type { PorEstilo } from '../data/fotos';
+import { estilos } from '../lib/estilos';
+
+interface Props {
+  fotos: PorEstilo;
+  sizes: string;
+  anchos?: number[];
+  class?: string;
+  claseFoto?: string;
+  prioridad?: boolean;
+  posicion?: Partial<Record<keyof PorEstilo, string>>;
+}
+
+const { fotos, sizes, anchos = [400, 700, 1000, 1400], class: clase, claseFoto, prioridad = false, posicion = {} } = Astro.props;
+---
+
+<div class:list={['por-estilo', clase]}>
+  {
+    estilos.map((estilo) => (
+      <Image
+        data-para={estilo}
+        src={fotos[estilo].src}
+        alt={fotos[estilo].alt}
+        widths={anchos.filter((a) => a <= fotos[estilo].src.width)}
+        sizes={sizes}
+        class={claseFoto}
+        style={posicion[estilo] ? `object-position:${posicion[estilo]}` : undefined}
+        loading={prioridad && estilo === 'jazz' ? 'eager' : 'lazy'}
+        fetchpriority={prioridad && estilo === 'jazz' ? 'high' : 'auto'}
+      />
+    ))
+  }
+  <slot />
+</div>

@@ -1,0 +1,19 @@
+{
+  "nombre": "Jota Martínez",
+  "oficio": "Guitarrista",
+  "lema": "Jazz, blues, rock y lo que haga falta.",
+  "descripcion": "Jota Martínez, guitarrista. Jazz, blues, rock y lo que haga falta. Bolos, sesiones y clases de guitarra.",
+  "contacto": {
+    "whatsapp": "",
+    "email": "",
+    "ciudad": ""
+  },
+  "redes": {
+    "instagram": {
+      "usuario": "@jotamartinezguitar",
+      "url": "https://www.instagram.com/jotamartinezguitar/"
+    },
+    "youtube": "",
+    "tiktok": ""
+  }
+}

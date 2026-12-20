@@ -1,0 +1,63 @@
+---
+/** Franja final de las páginas interiores (solo escritorio): título y botones para contactar. */
+import Icono from './Icono.astro';
+import { enlaceWhatsApp } from '../data/site';
+import { rutas } from '../lib/url';
+
+interface Props {
+  titulo: string;
+  texto: string;
+}
+
+const { titulo, texto } = Astro.props;
+---
+
+<section class="banda solo-escritorio">
+  <div class="wrap fila">
+    <div class="texto">
+      <h2 class="display">{titulo}</h2>
+      <p class="tenue">{texto}</p>
+    </div>
+    <div class="acciones">
+      <a href={enlaceWhatsApp()} class="boton"><Icono nombre="whatsapp" />WhatsApp</a>
+      <a href={rutas.contacto} class="boton-linea">Ir a contacto</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .banda {
+    background: var(--bg-2);
+    transition: background-color 0.7s;
+  }
+
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-block: 112px;
+  }
+
+  .texto {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  h2 {
+    font-size: calc(96px * var(--k2));
+  }
+
+  p {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

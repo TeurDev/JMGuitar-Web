@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Portada from '../components/inicio/Portada.astro';
+import Cinta from '../components/inicio/Cinta.astro';
+import Foco from '../components/inicio/Foco.astro';
+import ProximosBolos from '../components/inicio/ProximosBolos.astro';
+import Tira from '../components/Tira.astro';
+import GranEscenario from '../components/inicio/GranEscenario.astro';
+import AvanceClases from '../components/inicio/AvanceClases.astro';
+import Hablemos from '../components/inicio/Hablemos.astro';
+import EnlaceFila from '../components/EnlaceFila.astro';
+import { carreteHome, galeria } from '../data/fotos';
+import { rutas } from '../lib/url';
+---
+
+<Base pagina="inicio">
+  <Portada />
+  <Cinta />
+  <Foco />
+  <ProximosBolos />
+  <Tira fotos={carreteHome} />
+  <div class="wrap solo-movil enlace-galeria">
+    <EnlaceFila href={rutas.galeria} texto="Ver la galería completa" detalle={`${galeria.length} fotos`} />
+  </div>
+  <GranEscenario />
+  <AvanceClases />
+  <Hablemos />
+</Base>
+
+<style>
+  /* Móvil: separado del carrete y, sobre todo, de la sección de clases que viene después */
+  .enlace-galeria {
+    padding-block: 20px 36px;
+  }
+</style>

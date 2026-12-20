@@ -1,0 +1,110 @@
+---
+/**
+ * Botón discreto abajo a la derecha que aparece al bajar por la página.
+ * En escritorio lleva el texto "Volver arriba"; en el móvil, solo la flecha.
+ */
+import Icono from './Icono.astro';
+---
+
+<button type="button" class="arriba" id="volver-arriba" aria-label="Volver arriba" tabindex="-1">
+  <Icono nombre="flecha-arriba" />
+  <span class="texto" aria-hidden="true">Volver arriba</span>
+</button>
+
+<style>
+  .arriba {
+    position: fixed;
+    right: clamp(16px, 3vw, 32px);
+    bottom: clamp(16px, 3vw, 28px);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 22px 0 18px;
+    border: 1px solid var(--ln);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--mu);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+    transition:
+      opacity 0.45s,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.3s,
+      border-color 0.3s;
+  }
+
+  .arriba.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .arriba :global(svg) {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .arriba:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+
+    .arriba:hover :global(svg) {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* Móvil: solo la flecha, en un círculo pequeño */
+  @media (max-width: 899px) {
+    .arriba {
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .texto {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const boton = document.getElementById('volver-arriba');
+
+  if (boton) {
+    let pendiente = false;
+    const revisar = () => {
+      pendiente = false;
+      const visible = window.scrollY > window.innerHeight * 0.9;
+      boton.classList.toggle('visible', visible);
+      boton.tabIndex = visible ? 0 : -1;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!pendiente) {
+          pendiente = true;
+          requestAnimationFrame(revisar);
+        }
+      },
+      { passive: true },
+    );
+    revisar();
+
+    boton.addEventListener('click', () => {
+      const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+      document.querySelector<HTMLElement>('.cabecera a')?.focus({ preventScroll: true });
+    });
+  }
+</script>

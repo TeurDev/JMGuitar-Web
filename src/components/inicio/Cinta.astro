@@ -1,0 +1,52 @@
+---
+/** Cinta que se desplaza con los nombres de "Ha tocado con". */
+import { trayectoria } from '../../data/trayectoria';
+
+const nombres = trayectoria.map((t) => t.nombre);
+---
+
+<div class="cinta">
+  <p class="sr-only">Ha tocado con: {nombres.join(', ')}.</p>
+  <div class="pista display" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <>
+          <span class="tenue">Ha tocado con</span>
+          {nombres.map((n) => (
+            <>
+              <span>{n}</span>
+              <span class="estrella">✦</span>
+            </>
+          ))}
+        </>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .cinta {
+    overflow: hidden;
+    padding-block: 24px;
+    border-block: 1px solid var(--ln);
+  }
+
+  .pista {
+    display: flex;
+    gap: 56px;
+    width: max-content;
+    font-size: clamp(28px, 3.2vw, 44px);
+    white-space: nowrap;
+    animation: cinta 28s linear infinite;
+  }
+
+  .estrella {
+    color: var(--ac);
+  }
+
+  @keyframes cinta {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

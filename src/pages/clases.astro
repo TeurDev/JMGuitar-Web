@@ -1,0 +1,502 @@
+---
+import Base from '../layouts/Base.astro';
+import FotoPorEstilo from '../components/FotoPorEstilo.astro';
+import SelectorEstilo from '../components/SelectorEstilo.astro';
+import BandaContacto from '../components/BandaContacto.astro';
+import Icono from '../components/Icono.astro';
+import { fotoClases } from '../data/fotos';
+import { temas, formato, precios, pasos, preguntas } from '../data/clases';
+import { site } from '../data/site';
+import { estilos } from '../lib/estilos';
+
+// El mensaje de WhatsApp lleva el estilo elegido (lo rellena src/scripts/estilo.ts)
+const mensaje = 'Hola Jota, quiero información sobre clases de guitarra de {estilo}.';
+---
+
+<Base pagina="clases" titulo="Clases de guitarra" descripcion="Clases de guitarra con Jota Martínez: jazz, blues, rock y lo que haga falta.">
+  <section class="entrada">
+    <div class="wrap fila">
+      <div class="texto">
+        <p class="antetitulo">Clases particulares</p>
+        <h1 class="display titulo sube">Clases de guitarra</h1>
+        <p class="tenue bajada">Aprende con quien se sube al escenario. Todos los estilos.</p>
+        <div class="acciones">
+          <a class="boton" href="https://wa.me/" data-whatsapp={mensaje} data-numero={site.whatsapp}><Icono nombre="whatsapp" />Reservar primera clase</a>
+          {precios.length > 0 && <a class="boton-linea solo-escritorio" href="#precios">Ver precios</a>}
+        </div>
+      </div>
+      <FotoPorEstilo fotos={fotoClases} sizes="(max-width: 899px) 100vw, 500px" class="foto" claseFoto="con-filtro" posicion={{ jazz: '50% 25%', rock: '50% 25%' }} />
+    </div>
+  </section>
+
+  <section class="banda">
+    <div class="wrap dos">
+      <div class="cabeza revela">
+        <p class="antetitulo">¿Qué quieres tocar?</p>
+        <h2 class="display titulo-seccion">Elige tu estilo</h2>
+        <p class="tenue">Cambia de estilo y mira qué trabajamos en clase.</p>
+        <SelectorEstilo grande />
+      </div>
+      <div class="revela">
+        <p class="tenue pequena">En las clases de <span data-estilo-texto>jazz</span>:</p>
+        <div class="por-estilo">
+          {
+            estilos.map((e) => (
+              <ol data-para={e} class="temas" role="list">
+                {temas[e].map((t, i) => (
+                  <li>
+                    <span class="display num">0{i + 1}</span>
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ol>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="wrap">
+      <h2 class="display titulo-seccion revela">Cómo son</h2>
+      <dl class="formato revela">
+        {
+          formato.map((f) => (
+            <div>
+              <dt>{f.etiqueta}</dt>
+              <dd>{f.valor}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      {
+        precios.length > 0 && (
+          <>
+            <h2 class="display titulo-seccion revela" id="precios">
+              Precios
+            </h2>
+            <ul class="precios revela" role="list">
+              {precios.map((p) => (
+                <li class:list={['precio', { destacado: p.destacado }]}>
+                  <span class="nombre">{p.nombre}</span>
+                  <span class="display cifra">{p.precio}</span>
+                  <span class="tenue nota">{p.nota}</span>
+                  <a class:list={[p.destacado ? 'boton' : 'boton-linea', 'reservar']} href="https://wa.me/" data-whatsapp={mensaje} data-numero={site.whatsapp}>
+                    Reservar
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="boton-linea solo-movil reservar-movil" href="https://wa.me/" data-whatsapp={mensaje} data-numero={site.whatsapp}>
+              Reservar
+            </a>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="banda">
+    <div class="wrap">
+      <h2 class="display titulo-seccion revela">Tu primera clase</h2>
+      <ol class="pasos revela" role="list">
+        {
+          pasos.map((p, i) => (
+            <li>
+              <span class="display num">0{i + 1}</span>
+              <div>
+                <p class="paso-titulo">{p.titulo}</p>
+                <p class="tenue">{p.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="wrap dos">
+      <h2 class="display titulo-seccion revela">Preguntas</h2>
+      <div class="revela">
+        {
+          preguntas.map((q) => (
+            <details>
+              <summary>
+                {q.pregunta}
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p class="tenue">{q.respuesta}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BandaContacto titulo="¿Empezamos?" texto="Escríbeme y vemos tu primera clase." />
+</Base>
+
+<style>
+  /* Entrada */
+  .entrada .fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px 56px;
+    padding-block: 32px 104px;
+  }
+
+  .texto {
+    display: flex;
+    flex: 999 1 520px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .titulo {
+    font-size: calc(clamp(54px, 8.4vw, 128px) * var(--k));
+  }
+
+  .bajada {
+    max-width: 500px;
+    margin: 0;
+    font-size: clamp(16px, 1.6vw, 20px);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .fila :global(.foto) {
+    flex: 1 1 420px;
+    max-width: 500px;
+    height: 640px;
+  }
+
+  .fila :global(.foto img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Bandas y secciones */
+  .banda {
+    background: var(--bg-2);
+    transition: background-color 0.7s;
+  }
+
+  .banda > .wrap,
+  .seccion > .wrap {
+    padding-block: 112px;
+  }
+
+  .dos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+  }
+
+  .dos > :first-child {
+    display: flex;
+    flex: 1 1 340px;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .dos > :last-child {
+    flex: 2 1 520px;
+  }
+
+  .cabeza p {
+    margin: 0;
+  }
+
+  .pequena {
+    margin: 0 0 10px;
+    font-size: 15px;
+  }
+
+  .temas,
+  .pasos,
+  .precios {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .temas li {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding-block: 24px;
+    border-top: 1px solid var(--ln);
+    font-size: clamp(17px, 2vw, 26px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .num {
+    min-width: 60px;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--ac);
+  }
+
+  /* Cómo son */
+  .formato {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 36px 0 0;
+  }
+
+  .formato div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--ln);
+    border-radius: 14px;
+  }
+
+  dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mu);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  /* Precios */
+  #precios {
+    margin: 96px 0 36px;
+    scroll-margin-top: 24px;
+  }
+
+  .precios {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .precio {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 34px;
+    border: 1px solid var(--ln);
+    border-radius: 18px;
+  }
+
+  .precio.destacado {
+    border: 2px solid var(--ac);
+  }
+
+  .nombre {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .cifra {
+    font-size: calc(60px * var(--k2));
+  }
+
+  .reservar {
+    align-self: flex-start;
+  }
+
+  .reservar-movil {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  /* Pasos */
+  .pasos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 40px;
+  }
+
+  .pasos li {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ln);
+  }
+
+  .pasos .num {
+    font-size: 56px;
+  }
+
+  .pasos p {
+    margin: 0;
+  }
+
+  .paso-titulo {
+    margin-bottom: 6px !important;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  /* Preguntas */
+  details {
+    border-top: 1px solid var(--ln);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 24px;
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary span {
+    font-size: 26px;
+    color: var(--ac);
+    transition: transform 0.3s;
+  }
+
+  details[open] summary span {
+    transform: rotate(45deg);
+  }
+
+  details p {
+    margin: 0 0 24px;
+  }
+
+  @media (max-width: 899px) {
+    .entrada .fila {
+      gap: 0;
+      padding: 0 0 36px;
+    }
+
+    .fila :global(.foto) {
+      order: -1;
+      flex: none;
+      width: 100%;
+      max-width: none;
+      height: 360px;
+    }
+
+    .texto {
+      gap: 16px;
+      padding: 24px 20px 0;
+    }
+
+    .acciones .boton {
+      width: 100%;
+    }
+
+    .banda > .wrap,
+    .seccion > .wrap {
+      padding-block: 40px;
+    }
+
+    .temas li {
+      gap: 16px;
+      padding-block: 14px;
+    }
+
+    .num {
+      min-width: 34px;
+      font-size: 24px;
+    }
+
+    .formato {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .formato div {
+      padding: 14px;
+    }
+
+    dd {
+      font-size: 15px;
+    }
+
+    #precios {
+      margin: 40px 0 8px;
+    }
+
+    .precios {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .precio,
+    .precio.destacado {
+      flex-flow: row wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding: 16px 0;
+      border: 0;
+      border-top: 1px solid var(--ln);
+      border-radius: 0;
+    }
+
+    .nombre {
+      font-size: 17px;
+    }
+
+    .cifra {
+      order: 2;
+      font-size: 30px;
+    }
+
+    .nota {
+      flex-basis: 100%;
+      order: 3;
+    }
+
+    .reservar {
+      display: none;
+    }
+
+    .pasos {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: 16px;
+    }
+
+    .pasos li {
+      flex-direction: row;
+      gap: 16px;
+      padding-block: 16px;
+    }
+
+    .pasos .num {
+      min-width: 44px;
+      font-size: 32px;
+    }
+
+    .paso-titulo {
+      font-size: 17px;
+    }
+  }
+</style>

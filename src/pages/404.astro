@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { rutas } from '../lib/url';
+---
+
+<Base pagina="inicio" titulo="Página no encontrada">
+  <section class="wrap error">
+    <p class="antetitulo">Error 404</p>
+    <h1 class="display titulo-xl sube">Aquí no suena nada.</h1>
+    <p class="tenue">La página que buscas no existe o ha cambiado de sitio.</p>
+    <a href={rutas.inicio} class="boton">Volver al inicio</a>
+  </section>
+</Base>
+
+<style>
+  .error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding-block: 64px 140px;
+  }
+
+  .error p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: calc(clamp(56px, 10vw, 140px) * var(--k));
+  }
+</style>

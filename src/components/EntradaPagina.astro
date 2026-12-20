@@ -1,0 +1,82 @@
+---
+/** Cabecera de las páginas interiores: antetítulo, título grande, texto y, opcionalmente, foto del estilo. */
+import FotoPorEstilo from './FotoPorEstilo.astro';
+import type { PorEstilo } from '../data/fotos';
+
+interface Props {
+  antetitulo: string;
+  titulo: string;
+  texto?: string;
+  fotos?: PorEstilo;
+  textoSoloEscritorio?: boolean;
+}
+
+const { antetitulo, titulo, texto, fotos, textoSoloEscritorio = false } = Astro.props;
+---
+
+<section class="entrada">
+  <div class="wrap fila">
+    <div class="texto">
+      <p class="antetitulo">{antetitulo}</p>
+      <h1 class="display titulo sube">{titulo}</h1>
+      {texto && <p class:list={['tenue', 'bajada', { 'solo-escritorio': textoSoloEscritorio }]}>{texto}</p>}
+    </div>
+    {fotos && <FotoPorEstilo fotos={fotos} sizes="620px" anchos={[620, 1000, 1240]} class="foto solo-escritorio" claseFoto="con-filtro" />}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px 48px;
+    padding-block: 32px 72px;
+  }
+
+  .texto {
+    display: flex;
+    flex: 999 1 520px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .titulo {
+    font-size: calc(clamp(60px, 11vw, 168px) * var(--k));
+  }
+
+  .bajada {
+    max-width: 480px;
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .fila :global(.foto) {
+    flex: 1 1 460px;
+    max-width: 620px;
+    height: 520px;
+  }
+
+  .fila :global(.foto img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 899px) {
+    .fila {
+      gap: 20px;
+      padding-block: 16px 24px;
+    }
+
+    .texto {
+      gap: 14px;
+    }
+
+    .bajada {
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+/** Los 4 próximos bolos. En móvil, tarjetas que se deslizan. */
+import { proximosBolos, fechaBolo } from '../../data/bolos';
+import { rutas } from '../../lib/url';
+import Tickets from '../Tickets.astro';
+import EnlaceFila from '../EnlaceFila.astro';
+
+const todos = proximosBolos();
+const bolos = todos.slice(0, 4);
+const total = todos.length;
+---
+
+<section class="bolos">
+  <div class="wrap fila">
+    <div class="cabeza revela">
+      <p class="antetitulo">Setlist</p>
+      <h2 class="display titulo-seccion">Próximos bolos</h2>
+      {bolos.length > 0 && <p class="tenue solo-movil desliza">Desliza →</p>}
+    </div>
+
+    <div class="lista revela">
+      {
+        bolos.length > 0 ? (
+          <ul class="tarjetas" role="list">
+            {bolos.map((b) => (
+              <li class="bolo">
+                <span class="fecha">
+                  <span class="display">{fechaBolo(b).corta}</span>
+                  <small>{fechaBolo(b).anio}</small>
+                </span>
+                <span class="sala">{b.sala}</span>
+                <span class="tenue">{b.ciudad}</span>
+                <a class="entradas con-tickets" href={b.entradas || rutas.contacto}>
+                  <Tickets />
+                  Entradas
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="tenue">Nuevas fechas muy pronto.</p>
+        )
+      }
+      <a href={rutas.directo} class="todos activa-linea solo-escritorio">
+        <span class="subraya">Ver todos los bolos</span> <span class="flecha" aria-hidden="true">→</span>
+      </a>
+      <EnlaceFila
+        class="solo-movil todos-movil"
+        href={rutas.directo}
+        texto="Ver todos los bolos"
+        detalle={`${total} ${total === 1 ? 'fecha' : 'fechas'}`}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+    padding-block: 112px;
+  }
+
+  .cabeza {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .desliza {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .lista {
+    display: flex;
+    flex: 2 1 560px;
+    flex-direction: column;
+  }
+
+  .tarjetas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bolo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 24px;
+    padding-block: 26px;
+    border-top: 1px solid var(--ln);
+  }
+
+  .fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 170px;
+  }
+
+  .fecha .display {
+    font-size: 40px;
+    line-height: 1;
+    color: var(--ac);
+  }
+
+  .fecha small {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--mu);
+  }
+
+  .sala {
+    flex: 1 1 200px;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .entradas {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .todos {
+    align-self: flex-start;
+    margin-top: 28px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .flecha {
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .todos:hover .flecha {
+      transform: translateX(5px);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .fila {
+      gap: 16px;
+      padding-block: 44px;
+    }
+
+    .tarjetas {
+      display: flex;
+      gap: 12px;
+      margin-inline: -20px;
+      padding-inline: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      scrollbar-width: none;
+    }
+
+    .tarjetas::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bolo {
+      flex: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      width: 228px;
+      padding: 20px;
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      scroll-snap-align: start;
+    }
+
+    .fecha {
+      min-width: 0;
+    }
+
+    .fecha .display {
+      font-size: 34px;
+    }
+
+    .sala {
+      flex: none;
+      font-size: 18px;
+    }
+
+    .bolo .entradas {
+      width: 100%;
+      padding-top: 12px;
+      border-top: 1px dashed var(--ln);
+    }
+
+    .lista :global(.todos-movil) {
+      margin-top: 24px;
+    }
+  }
+</style>

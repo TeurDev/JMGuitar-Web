@@ -1,0 +1,140 @@
+{
+  "categorias": [
+    {
+      "id": "directo",
+      "nombre": "Directo"
+    },
+    {
+      "id": "estudio",
+      "nombre": "Estudio"
+    },
+    {
+      "id": "siluetas",
+      "nombre": "Siluetas"
+    },
+    {
+      "id": "escenarios",
+      "nombre": "Escenarios"
+    }
+  ],
+  "galeria": [
+    {
+      "archivo": "directo-foco.jpg",
+      "categoria": "directo",
+      "descripcion": "[Descripción: dónde, cuándo o con quién]",
+      "alt": "Jota Martínez tocando la guitarra bajo un foco"
+    },
+    {
+      "archivo": "estudio-moto.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez apoyado en una moto"
+    },
+    {
+      "archivo": "silueta-blanco.jpg",
+      "categoria": "siluetas",
+      "descripcion": "",
+      "alt": "Silueta de Jota Martínez con la guitarra"
+    },
+    {
+      "archivo": "estudio-strat.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez con una Stratocaster sunburst"
+    },
+    {
+      "archivo": "directo-lateral.jpg",
+      "categoria": "directo",
+      "descripcion": "",
+      "alt": "Jota Martínez en directo en una sala pequeña"
+    },
+    {
+      "archivo": "escenario-1.jpg",
+      "categoria": "escenarios",
+      "descripcion": "",
+      "alt": "Jota Martínez en un escenario grande"
+    },
+    {
+      "archivo": "estudio-apunta.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez apuntando con la guitarra a cámara"
+    },
+    {
+      "archivo": "silueta-gris.jpg",
+      "categoria": "siluetas",
+      "descripcion": "",
+      "alt": "Silueta de Jota Martínez en blanco y negro"
+    },
+    {
+      "archivo": "estudio-moto-bajo.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez sentado en una moto con botas camperas"
+    },
+    {
+      "archivo": "escenario-2.jpg",
+      "categoria": "escenarios",
+      "descripcion": "",
+      "alt": "Jota Martínez tocando junto a Julio Iglesias Jr."
+    },
+    {
+      "archivo": "estudio-bolsillos.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Retrato de Jota Martínez con chaqueta"
+    },
+    {
+      "archivo": "silueta-ancha.jpg",
+      "categoria": "siluetas",
+      "descripcion": "",
+      "alt": "Silueta de Jota Martínez con la guitarra sobre una pared blanca"
+    },
+    {
+      "archivo": "estudio-strat-2.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez sujetando su guitarra"
+    },
+    {
+      "archivo": "estudio-moto-mira.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Jota Martínez en la moto mirando a lo lejos"
+    },
+    {
+      "archivo": "silueta-ancha-2.jpg",
+      "categoria": "siluetas",
+      "descripcion": "",
+      "alt": "Silueta de Jota Martínez mirando la guitarra"
+    },
+    {
+      "archivo": "estudio-manos.jpg",
+      "categoria": "estudio",
+      "descripcion": "",
+      "alt": "Retrato de Jota Martínez con las manos juntas"
+    }
+  ],
+  "carrete": [
+    "directo-foco.jpg",
+    "estudio-moto.jpg",
+    "directo-lateral.jpg",
+    "estudio-strat.jpg",
+    "silueta-gris.jpg",
+    "estudio-moto-bajo.jpg",
+    "silueta-ancha.jpg",
+    "estudio-bolsillos.jpg"
+  ],
+  "instagram": [
+    "escenario-1.jpg",
+    "estudio-bolsillos.jpg",
+    "directo-foco.jpg",
+    "estudio-moto-bajo.jpg",
+    "silueta-blanco.jpg",
+    "escenario-2.jpg",
+    "estudio-strat.jpg",
+    "estudio-apunta.jpg",
+    "estudio-manos.jpg",
+    "silueta-ancha-2.jpg"
+  ]
+}

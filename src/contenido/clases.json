@@ -1,0 +1,92 @@
+{
+  "temas": {
+    "jazz": [
+      "Acordes y voicings con color",
+      "Comping y walking bass",
+      "Improvisar sobre standards",
+      "Lectura y armonía aplicada"
+    ],
+    "blues": [
+      "La escala de blues y los bends",
+      "Shuffle y groove de 12 compases",
+      "Turnarounds y licks clásicos",
+      "Tocar con feeling: dinámica y silencio"
+    ],
+    "rock": [
+      "Riffs, power chords y palm mute",
+      "Técnica de púa y velocidad",
+      "Solos que se recuerdan",
+      "Tu sonido: ampli, pedales y tono"
+    ]
+  },
+  "formato": [
+    {
+      "etiqueta": "Modalidad",
+      "valor": "[Presencial / online]"
+    },
+    {
+      "etiqueta": "Niveles",
+      "valor": "[Niveles]"
+    },
+    {
+      "etiqueta": "Duración",
+      "valor": "[Duración]"
+    },
+    {
+      "etiqueta": "Dónde",
+      "valor": "[Ciudad / zona]"
+    }
+  ],
+  "precios": [
+    {
+      "nombre": "Clase suelta",
+      "precio": "[Precio]",
+      "nota": "Una clase, sin compromiso.",
+      "destacado": false
+    },
+    {
+      "nombre": "Bono de 4 clases",
+      "precio": "[Precio]",
+      "nota": "Un mes de clases, a tu ritmo.",
+      "destacado": true
+    },
+    {
+      "nombre": "Online",
+      "precio": "[Precio]",
+      "nota": "Desde casa, por videollamada.",
+      "destacado": false
+    }
+  ],
+  "pasos": [
+    {
+      "titulo": "Escríbeme",
+      "texto": "Por WhatsApp o desde contacto."
+    },
+    {
+      "titulo": "Hablamos",
+      "texto": "Me cuentas qué tocas, qué te gusta y a dónde quieres llegar."
+    },
+    {
+      "titulo": "A tocar",
+      "texto": "Primera clase con un plan hecho a tu medida."
+    }
+  ],
+  "preguntas": [
+    {
+      "pregunta": "¿Necesito tener guitarra?",
+      "respuesta": "[Respuesta de Jota]"
+    },
+    {
+      "pregunta": "¿Sirve si empiezo de cero?",
+      "respuesta": "[Respuesta de Jota]"
+    },
+    {
+      "pregunta": "¿Eléctrica o acústica?",
+      "respuesta": "[Respuesta de Jota]"
+    },
+    {
+      "pregunta": "¿Puedo hacerlas online?",
+      "respuesta": "[Respuesta de Jota]"
+    }
+  ]
+}

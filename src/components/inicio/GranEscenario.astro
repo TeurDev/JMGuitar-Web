@@ -1,0 +1,86 @@
+---
+/** "De la sala pequeña al gran escenario" con las fotos de escenario, teñidas según el estilo. */
+import { Image } from 'astro:assets';
+import { fotos } from '../../data/fotos';
+import { trayectoria } from '../../data/trayectoria';
+
+const destacado = trayectoria[0];
+---
+
+<section class="escenario solo-escritorio">
+  <div class="wrap fila">
+    <div class="fotos revela">
+      {
+        [fotos.escenario1, fotos.escenario2].map((f, i) => (
+          <div class:list={['marco', { bajo: i === 1 }]}>
+            <Image src={f.src} alt={f.alt} widths={[400, 700]} sizes="320px" loading="lazy" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="texto revela">
+      <h2 class="display">De la sala pequeña al gran escenario</h2>
+      <p class="tenue">Con {destacado.nombre} · {destacado.detalle}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+    padding-block: 120px;
+  }
+
+  .fotos {
+    display: flex;
+    flex: 1 1 560px;
+    gap: 16px;
+  }
+
+  .marco {
+    position: relative;
+    flex: 1;
+    height: 560px;
+    overflow: hidden;
+  }
+
+  .marco.bajo {
+    margin-top: 80px;
+  }
+
+  .marco :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--filtro-escenario);
+    transition: filter 0.7s;
+  }
+
+  .marco::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #e8892b;
+    mix-blend-mode: multiply;
+    opacity: var(--tinte);
+    transition: opacity 0.7s;
+  }
+
+  .texto {
+    display: flex;
+    flex: 1 1 380px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  h2 {
+    font-size: calc(80px * var(--k2));
+  }
+
+  .texto p {
+    margin: 0;
+  }
+</style>

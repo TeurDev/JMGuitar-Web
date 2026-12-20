@@ -1,0 +1,84 @@
+---
+/** Botones Jazz / Blues / Rock. Pueden ponerse en varios sitios: todos se sincronizan. */
+import { estilos, nombreEstilo, estiloPorDefecto } from '../lib/estilos';
+
+interface Props {
+  grande?: boolean;
+  class?: string;
+}
+
+const { grande = false, class: clase } = Astro.props;
+---
+
+<div class:list={['selector', { grande }, clase]} role="group" aria-label="Estilo musical">
+  {
+    estilos.map((e) => (
+      <button type="button" data-estilo-boton={e} aria-pressed={e === estiloPorDefecto ? 'true' : 'false'}>
+        {nombreEstilo[e]}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .selector {
+    display: flex;
+    gap: 6px;
+  }
+
+  button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--fg);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Al pasar el ratón, un adelanto en pastel del color de ese estilo */
+  [data-estilo-boton='jazz'] {
+    --previa: #f2b46e;
+  }
+
+  [data-estilo-boton='blues'] {
+    --previa: #ddd5c6;
+  }
+
+  [data-estilo-boton='rock'] {
+    --previa: #8eb2c2;
+  }
+
+  @media (hover: hover) {
+    button:not([aria-pressed='true']):hover {
+      background: color-mix(in srgb, var(--previa) 30%, transparent);
+    }
+  }
+
+  .grande button {
+    min-height: 48px;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 899px) {
+    button {
+      flex: 1;
+      min-height: 44px;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/estilo';
+</script>
