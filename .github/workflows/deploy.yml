@@ -6,6 +6,10 @@ on:
     branches: [main]
   # Y también a mano desde la pestaña Actions de GitHub
   workflow_dispatch:
+  # Y además cada día a las 4:17 (hora UTC; 5:17 en Madrid en invierno y 6:17 en verano),
+  # para que los bolos que ya han pasado desaparezcan solos aunque nadie toque nada.
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read

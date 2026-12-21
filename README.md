@@ -29,9 +29,11 @@ Otros comandos:
 | ------------------------------------------------- | ---------------------------------- |
 | Próximos bolos                                    | `src/contenido/bolos.json`         |
 | Nombre, lema, WhatsApp, email, ciudad y redes     | `src/contenido/general.json`       |
+| Datos del titular (aviso legal y privacidad)      | `src/contenido/general.json` → `titular` |
 | "Ya ha sonado en" (trayectoria y cinta de la home) | `src/contenido/trayectoria.json`  |
 | Temas, formato, precios, pasos y preguntas de clases | `src/contenido/clases.json`     |
 | Galería (orden, categoría, descripción), carrete e Instagram | `src/contenido/fotos.json` |
+| Patrocinadores del pie (y la línea de la Coca-Cola) | `src/contenido/patrocinadores.json` |
 | Fotos de portada, foco, clases y contacto de cada estilo | `src/data/fotos.ts`          |
 | Colores y tipografías de cada estilo              | `src/styles/global.css` (arriba del todo) |
 
@@ -87,6 +89,10 @@ Para cambiarlo, sustituye el archivo por otro con el mismo nombre:
 - MP4 (H.264 + AAC), vertical, mejor en 2:3 (por ejemplo 720×1080). También vale 9:16: se recorta un poco por arriba y por abajo.
 - Unos 10 segundos y 2–3 MB como mucho. El sonido del vídeo es el riff que se oye.
 
+### Patrocinadores (`patrocinadores.json`)
+
+Cada patrocinador es un bloque `{ ... }` con `nombre`, `web`, `instagram`, `logo` y `logoMovil`. Para quitar uno, borra su bloque; para añadir uno, copia otro y cámbialo. El enlace va a su web; si `web` está vacío, a su Instagram. Los logos van en `src/assets/patrocinadores/` (mejor SVG, o PNG con fondo transparente): `logo` es el grande, para ordenador, y `logoMovil` el icono pequeño para el móvil. Si falta uno, se usa el otro. Da igual de qué color sea: la web lo pinta del color del estilo activo. Sin logo, sale su nombre escrito. `broma` es la línea pequeña de debajo; vacía (`""`), no sale.
+
 ### Precios (`clases.json`)
 
 Si al final no se publican precios, deja la lista vacía (`"precios": []`) y la sección desaparece de la página de clases.
@@ -124,6 +130,22 @@ git commit -m "Primera versión de la web"
 
 `node_modules/` y `dist/` no se suben: están en `.gitignore`.
 
+## Páginas legales
+
+`/aviso-legal/` y `/privacidad/` se enlazan desde el pie. Cogen los datos de `general.json`:
+
+- Nombre: `titular.nombre`; si está vacío, se usa el nombre de la web ("Jota Martínez").
+- `contacto.ciudad` (por ejemplo "Alicante") y `contacto.email`.
+- `titular.nif` y `titular.domicilio` son opcionales: si se dejan vacíos, no aparecen. Si un gestor dice que hacen falta, basta con rellenarlos. Si la web cambia (por ejemplo, si se añaden estadísticas de visitas), hay que revisar la política de privacidad y su fecha.
+
 ## Publicar
 
-Pendiente: se publicará en GitHub Pages con dominio propio. Antes de publicar habrá que revisar `site` en `astro.config.mjs` con el dominio final.
+La web se publica en GitHub Pages con GitHub Actions (`.github/workflows/deploy.yml`). Se vuelve a generar y publicar:
+
+- cada vez que se suben cambios a `main`;
+- a mano, desde la pestaña **Actions → Publicar en GitHub Pages → Run workflow**;
+- **cada día a las 4:17 UTC**, para que los bolos pasados desaparezcan solos. Un bolo se ve todo el día en que se toca (hora de España) y desaparece al día siguiente.
+
+GitHub desactiva las tareas programadas de un repositorio público si pasan 60 días sin ningún cambio (avisa por email). Si pasa, se reactiva en **Actions → Publicar en GitHub Pages → Enable workflow**, o basta con subir cualquier cambio, como un bolo nuevo.
+
+Para usar un dominio propio: en `astro.config.mjs`, cambia `site` por el dominio y borra `base`; luego configura el dominio en **Settings → Pages** del repositorio y añade la línea `Sitemap:` en `public/robots.txt`.

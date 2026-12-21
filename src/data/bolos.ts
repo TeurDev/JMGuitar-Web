@@ -32,11 +32,18 @@ export type Bolo = z.infer<typeof esquema>[number];
 
 export const bolos: Bolo[] = validar(esquema, datos, 'bolos.json');
 
-/** Próximos bolos: quita los pasados y los ordena por fecha (los que no tienen fecha, al final). */
-export function proximosBolos(lista: Bolo[] = bolos, hoy = new Date()): Bolo[] {
-  const inicioDeHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+/** Fecha de hoy en España (AAAA-MM-DD), compile donde compile la web (GitHub usa la hora UTC). */
+export function hoyEnEspana(ahora = new Date()): string {
+  return ahora.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+}
+
+/**
+ * Próximos bolos: quita los pasados y los ordena por fecha (los que no tienen fecha, al final).
+ * Un bolo se sigue viendo todo el día en que se toca y desaparece al día siguiente.
+ */
+export function proximosBolos(lista: Bolo[] = bolos, hoy = hoyEnEspana()): Bolo[] {
   return lista
-    .filter((b) => !b.fecha || new Date(`${b.fecha}T23:59:59`).getTime() >= inicioDeHoy)
+    .filter((b) => !b.fecha || b.fecha >= hoy)
     .sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
 }
 

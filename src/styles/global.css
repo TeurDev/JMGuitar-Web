@@ -343,7 +343,7 @@ html[data-estilo='rock'] .por-estilo > [data-para='rock'] {
   inset: -60px;
   z-index: 90;
   pointer-events: none;
-  background: url('/grano.png');
+  background: url('../assets/grano.png');
   mix-blend-mode: overlay;
   opacity: 0.5;
   animation: grano 0.5s steps(3) infinite;

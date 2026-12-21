@@ -14,4 +14,6 @@ export const rutas = {
   galeria: url('galeria/'),
   clases: url('clases/'),
   contacto: url('contacto/'),
+  avisoLegal: url('aviso-legal/'),
+  privacidad: url('privacidad/'),
 };

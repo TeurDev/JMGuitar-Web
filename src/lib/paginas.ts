@@ -1,1 +1,1 @@
-export type Pagina = 'inicio' | 'directo' | 'galeria' | 'clases' | 'contacto';
+export type Pagina = 'inicio' | 'directo' | 'galeria' | 'clases' | 'contacto' | 'legal';

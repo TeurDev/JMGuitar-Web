@@ -1,0 +1,41 @@
+{
+  "titulo": "Patrocinadores",
+  "lista": [
+    {
+      "nombre": "Vega Relics",
+      "web": "",
+      "instagram": "https://www.instagram.com/vegarelics/",
+      "logo": "vega-relics.png",
+      "logoMovil": "vega-relics-movil.png"
+    },
+    {
+      "nombre": "Bourbon Strap",
+      "web": "https://www.bourbonstrapguitar.com/",
+      "instagram": "https://www.instagram.com/bourbonstrapguitar/",
+      "logo": "bourbon-strap.png",
+      "logoMovil": ""
+    },
+    {
+      "nombre": "Thermion",
+      "web": "https://www.thermion.eu/",
+      "instagram": "https://www.instagram.com/thermionengineering/",
+      "logo": "thermion.svg",
+      "logoMovil": "thermion-movil.svg"
+    },
+    {
+      "nombre": "Stringjoy",
+      "web": "https://stringjoy.com/",
+      "instagram": "https://www.instagram.com/stringjoy/",
+      "logo": "stringjoy.svg",
+      "logoMovil": "stringjoy-movil.svg"
+    },
+    {
+      "nombre": "Honey Picks",
+      "web": "",
+      "instagram": "https://www.instagram.com/honey.picks/",
+      "logo": "honey-picks.png",
+      "logoMovil": "honey-picks-movil.png"
+    }
+  ],
+  "broma": "Esperando respuesta de Coca-Cola Zero."
+}

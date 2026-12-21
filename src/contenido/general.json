@@ -8,6 +8,11 @@
     "email": "",
     "ciudad": ""
   },
+  "titular": {
+    "nombre": "",
+    "nif": "",
+    "domicilio": ""
+  },
   "redes": {
     "instagram": {
       "usuario": "@jotamartinezguitar",

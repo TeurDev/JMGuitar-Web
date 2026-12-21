@@ -1,7 +1,9 @@
 ---
 import Icono from './Icono.astro';
 import Tira from './Tira.astro';
+import Patrocinadores from './Patrocinadores.astro';
 import { site } from '../data/site';
+import { rutas } from '../lib/url';
 import { tiraInstagram } from '../data/fotos';
 
 const otras = [
@@ -34,9 +36,15 @@ const otras = [
 
     <Tira fotos={tiraInstagram} variante="instagram" velocidad={-16} class="tira-pie" />
 
+    <Patrocinadores />
+
     <div class="legal">
       <span>© {new Date().getFullYear()} {site.nombre}</span>
-      <span>Bolos · Sesiones · Clases de guitarra</span>
+      <nav class="enlaces-legales" aria-label="Información legal">
+        <a href={rutas.avisoLegal}>Aviso legal</a>
+        <span aria-hidden="true">|</span>
+        <a href={rutas.privacidad}>Privacidad</a>
+      </nav>
     </div>
   </div>
 </footer>
@@ -121,6 +129,23 @@ const otras = [
     .otras a:hover {
       border-color: var(--fg);
       background: color-mix(in srgb, var(--fg) 8%, transparent);
+    }
+  }
+
+  .enlaces-legales {
+    display: flex;
+    gap: 10px;
+  }
+
+  .enlaces-legales a {
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  @media (hover: hover) {
+    .enlaces-legales a:hover {
+      color: var(--fg);
+      text-decoration: underline;
     }
   }
 

@@ -1,0 +1,151 @@
+---
+/**
+ * Fila de patrocinadores para el pie. Logos (o nombres) en el color del estilo activo.
+ */
+import { patrocinadores } from '../data/patrocinadores';
+
+const { titulo, broma, lista } = patrocinadores;
+
+// El logo se usa como máscara: solo cuenta su forma, el color lo pone la web
+const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:url("${url}")`;
+---
+
+{
+  lista.length > 0 && (
+    <section class="patrocinadores" aria-label={titulo || 'Patrocinadores'}>
+      {titulo && <p class="titulo">{titulo}</p>}
+      <ul class="lista" role="list">
+        {lista.map((p) => (
+          <li>
+            <a href={p.enlace} target="_blank" rel="noopener" aria-label={`${p.nombre} (se abre en otra pestaña)`}>
+              {p.logoGrande ? (
+                <>
+                  <span class="logo grande" role="img" aria-label={p.nombre} style={mascara(p.logoGrande)} />
+                  <span class:list={['logo', 'movil', { icono: p.movilEsIcono }]} role="img" aria-label={p.nombre} style={mascara(p.logoMovil!)} />
+                </>
+              ) : (
+                <span class="display nombre">{p.nombre}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {broma && <p class="broma">{broma}</p>}
+    </section>
+  )
+}
+
+<style>
+  .patrocinadores {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding-block: 40px 8px;
+    text-align: center;
+  }
+
+  .titulo {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mu);
+  }
+
+  .lista {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px 44px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    color: var(--fg);
+    text-decoration: none;
+    opacity: 0.72;
+    transition:
+      opacity 0.35s,
+      color 0.35s,
+      transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .lista a:hover {
+      color: var(--ac);
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* El logo se pinta con el color del texto: todos iguales, en cualquier estilo */
+  .logo {
+    display: block;
+    width: 150px;
+    height: 56px;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .logo.movil {
+    display: none;
+  }
+
+  .nombre {
+    font-size: calc(22px * var(--k2));
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .broma {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--mu);
+  }
+
+  @media (max-width: 899px) {
+    .patrocinadores {
+      gap: 16px;
+      padding-top: 32px;
+    }
+
+    .lista {
+      gap: 8px 28px;
+    }
+
+    /* En el móvil se ve la versión pequeña de cada logo */
+    .logo.grande {
+      display: none;
+    }
+
+    .logo.movil {
+      display: block;
+      width: 110px;
+      height: 40px;
+    }
+
+    .logo.movil.icono {
+      width: 44px;
+      height: 44px;
+    }
+
+    .nombre {
+      font-size: calc(18px * var(--k2));
+    }
+  }
+</style>

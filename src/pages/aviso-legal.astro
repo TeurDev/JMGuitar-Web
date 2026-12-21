@@ -1,0 +1,83 @@
+---
+/**
+ * Aviso legal.
+ * Datos en src/contenido/general.json: "titular" y "contacto". Si "titular.nombre" está vacío se usa el nombre de la web;
+ * el NIF y el domicilio solo aparecen si se rellenan (si no, se muestra la ciudad de "contacto").
+ */
+import Legal from '../layouts/Legal.astro';
+import { site, oHueco } from '../data/site';
+import { rutas } from '../lib/url';
+
+const t = site.titular;
+const web = Astro.site ? new URL(rutas.inicio, Astro.site).href : rutas.inicio;
+---
+
+<Legal titulo="Aviso legal" descripcion={`Aviso legal de la web de ${site.nombre}.`} actualizado="21 de diciembre de 2026">
+  <h2>1. Quién está detrás de esta web</h2>
+  <p>Estos son los datos de quien está detrás de <a href={web}>{web}</a>:</p>
+  <dl>
+    <dt>Titular</dt>
+    <dd>{t.nombre || site.nombre}</dd>
+    {
+      t.nif && (
+        <>
+          <dt>NIF</dt>
+          <dd>{t.nif}</dd>
+        </>
+      )
+    }
+    {
+      t.domicilio ? (
+        <>
+          <dt>Domicilio</dt>
+          <dd>{t.domicilio}</dd>
+        </>
+      ) : (
+        <>
+          <dt>Ciudad</dt>
+          <dd>{oHueco(site.ciudad, 'Ciudad')}</dd>
+        </>
+      )
+    }
+    <dt>Email</dt>
+    <dd>{site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : '[Email]'}</dd>
+  </dl>
+
+  <h2>2. Para qué sirve esta web</h2>
+  <p>
+    Es la web de {site.nombre}, {site.oficio.toLowerCase()}. Sirve para dar a conocer su música, sus próximos conciertos y sus clases de
+    guitarra, y para que puedas ponerte en contacto con él. En esta web no se vende nada ni se contrata nada: cualquier clase o
+    actuación se acuerda directamente con el titular por WhatsApp o por email.
+  </p>
+
+  <h2>3. Uso de la web</h2>
+  <p>
+    Puedes navegar libremente por la web. Te pido que la uses de forma lícita y que no hagas nada que pueda dañarla o impedir que otras
+    personas la usen con normalidad.
+  </p>
+
+  <h2>4. Fotos, vídeos y textos</h2>
+  <p>
+    Las fotos, los vídeos, la música, los textos y el diseño de esta web pertenecen a su titular o a sus autores, que han dado permiso
+    para usarlos aquí. No puedes copiarlos, publicarlos ni usarlos para otros fines sin autorización. Si quieres usar alguna foto o vídeo,
+    escríbeme y lo hablamos.
+  </p>
+
+  <h2>5. Enlaces a otras webs</h2>
+  <p>
+    La web enlaza a servicios de terceros, como Instagram, YouTube, TikTok o WhatsApp. Al abrirlos sales de esta web y pasas a sus
+    condiciones y a su política de privacidad. El titular no es responsable del contenido de esas páginas.
+  </p>
+
+  <h2>6. Responsabilidad</h2>
+  <p>
+    Intento que la información esté siempre al día, sobre todo las fechas de los conciertos, pero puede haber cambios de última hora.
+    Ante cualquier duda, confírmalo antes por WhatsApp o por email.
+  </p>
+
+  <h2>7. Datos personales</h2>
+  <p>Cómo se tratan tus datos cuando me escribes está explicado en la <a href={rutas.privacidad}>política de privacidad</a>.</p>
+
+  <h2>8. Ley aplicable</h2>
+  <p>Este aviso legal se rige por la legislación española.</p>
+</Legal>

@@ -1,0 +1,10 @@
+Logos de los patrocinadores.
+
+- Cada patrocinador puede tener dos: "logo" (grande, para ordenador) y "logoMovil" (icono, para el móvil).
+- Mejor en SVG ligero; si no, PNG con fondo transparente.
+- Da igual el color: la web los pinta todos del color del estilo activo (solo usa la forma).
+  Ojo: si el logo es un círculo de color con letras oscuras dentro, las letras tienen que ser
+  transparentes (si no, sale un círculo liso). Claude puede prepararlos.
+- Si un SVG pesa mucho (más de 100 KB), mejor pasarlo a PNG de unos 400 px de ancho:
+  se carga en todas las páginas, porque el pie sale en todas.
+- Pon el nombre del archivo en src/contenido/patrocinadores.json ("logo" o "logoMovil").

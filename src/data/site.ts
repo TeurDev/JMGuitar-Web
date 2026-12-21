@@ -17,6 +17,12 @@ const esquema = z.object({
     email: z.union([z.literal(''), z.email()], { error: 'el email no es válido' }),
     ciudad: texto,
   }),
+  // Datos del responsable de la web, para el aviso legal y la política de privacidad
+  titular: z.object({
+    nombre: texto,
+    nif: z.string().trim().regex(/^([0-9A-Za-z]{9})?$/, { error: 'el NIF son 9 caracteres sin espacios ni guiones, por ejemplo "12345678Z"' }),
+    domicilio: texto,
+  }),
   redes: z.object({
     instagram: z.object({ usuario: texto, url: enlace }),
     youtube: enlace,
@@ -34,6 +40,7 @@ export const site = {
   whatsapp: general.contacto.whatsapp,
   email: general.contacto.email,
   ciudad: general.contacto.ciudad,
+  titular: general.titular,
   redes: general.redes,
 };
 
