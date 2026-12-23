@@ -1,5 +1,5 @@
 # Todo se puede indexar.
-# Cuando la web tenga dominio propio, añade debajo la línea del mapa del sitio:
-# Sitemap: https://TU-DOMINIO/sitemap-index.xml
 User-agent: *
 Allow: /
+
+Sitemap: https://jotamartinez.es/sitemap-index.xml

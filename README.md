@@ -148,4 +148,13 @@ La web se publica en GitHub Pages con GitHub Actions (`.github/workflows/deploy.
 
 GitHub desactiva las tareas programadas de un repositorio público si pasan 60 días sin ningún cambio (avisa por email). Si pasa, se reactiva en **Actions → Publicar en GitHub Pages → Enable workflow**, o basta con subir cualquier cambio, como un bolo nuevo.
 
-Para usar un dominio propio: en `astro.config.mjs`, cambia `site` por el dominio y borra `base`; luego configura el dominio en **Settings → Pages** del repositorio y añade la línea `Sitemap:` en `public/robots.txt`.
+### Dominio
+
+La web está en **jotamartinez.es** (registrado en IONOS). Lo que hace falta para que funcione:
+
+- En IONOS (DNS de jotamartinez.es): cuatro registros `A` para `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un `CNAME` para `www` → `teurdev.github.io`. Ningún otro registro `A`, `AAAA` o `CNAME` en `@` ni en `www`.
+- El registro `TXT` que da GitHub para verificar el dominio: no se borra nunca.
+- En GitHub, **Settings → Pages** del repositorio: dominio `jotamartinez.es` y **Enforce HTTPS** marcado.
+- En `astro.config.mjs`: `site` es el dominio y no hay `base`.
+
+Si se cambia de dominio, hay que cambiarlo en esos cuatro sitios y en la línea `Sitemap:` de `public/robots.txt`.
