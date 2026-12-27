@@ -322,9 +322,9 @@ const total = todos.length;
   if (lista && mas) {
     lista.addEventListener('scroll', () => lista.scrollLeft > 24 && aviso?.classList.add('usado'), { passive: true });
 
-    const RECORRIDO = 120; // px que hay que tirar, con la lista ya al final, para llenarla
-    const LLENAR = 1200; // ms que tarda como mínimo en llenarse, por muy rápido que se tire
-    const VACIAR = 450; // ms que tarda en vaciarse entera al volver atrás o soltar antes
+    const RECORRIDO = 100; // px que hay que tirar, con la lista ya al final, para llenarla
+    const LLENAR = 700; // ms que tarda como mínimo en llenarse, por muy rápido que se tire
+    const VACIAR = 350; // ms que tarda en vaciarse entera al volver atrás o soltar antes
 
     let inicioX = 0;
     let inicioY = 0;
