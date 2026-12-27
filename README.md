@@ -29,6 +29,7 @@ Otros comandos:
 | ------------------------------------------------- | ---------------------------------- |
 | Próximos bolos                                    | `src/contenido/bolos.json`         |
 | Nombre, lema, WhatsApp, email, ciudad y redes     | `src/contenido/general.json`       |
+| Quién ha hecho la web (pie): nombre y enlace       | `src/contenido/general.json` → `creditos` |
 | Datos del titular (aviso legal y privacidad)      | `src/contenido/general.json` → `titular` |
 | "Ya ha sonado en" (trayectoria y cinta de la home) | `src/contenido/trayectoria.json`  |
 | Temas, formato, precios, pasos y preguntas de clases | `src/contenido/clases.json`     |
@@ -61,6 +62,7 @@ Una lista; cada bolo es un bloque entre llaves:
 ```
 
 - `fecha`: siempre `AAAA-MM-DD`. Se ordenan solos por fecha y en la web sale el año al lado del mes.
+- `agotado`: `true` cambia el botón "Entradas" por "Agotado". Si no se pone, es como `false`.
 - `entradas`: enlace a la venta. Si se deja vacío (`""`), el botón lleva a la página de contacto.
 - `detalle` es opcional.
 - Los bolos pasados desaparecen solos al compilar la web. Si no queda ninguno, la agenda enlaza a Instagram.
@@ -78,7 +80,7 @@ Una lista; cada bolo es un bloque entre llaves:
 - `descripcion`: el texto que sale debajo de la foto en el visor. Puede quedarse vacío (`""`): el hueco se mantiene y nada se mueve.
 - `alt`: descripción para personas ciegas y para Google. Si se deja vacío, se usa la descripción.
 - `categoria`: una de las de la lista `categorias` (se pueden añadir más ahí).
-- `carrete` e `instagram` son listas de nombres de archivo, en el orden en que salen.
+- `carrete` e `instagram` son listas de nombres de archivo, en el orden en que salen. En `instagram`, para que una foto lleve a su publicación: `{ "archivo": "foto.jpg", "enlace": "https://www.instagram.com/p/…" }`. Sin enlace, lleva al perfil.
 
 ### Vídeo del riff (`public/video/riff.mp4`)
 

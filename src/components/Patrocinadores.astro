@@ -2,6 +2,7 @@
 /**
  * Fila de patrocinadores para el pie. Logos (o nombres) en el color del estilo activo.
  */
+import Onda from './Onda.astro';
 import { patrocinadores } from '../data/patrocinadores';
 
 const { titulo, broma, lista } = patrocinadores;
@@ -13,6 +14,7 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
 {
   lista.length > 0 && (
     <section class="patrocinadores" aria-label={titulo || 'Patrocinadores'}>
+      <Onda />
       {titulo && <p class="titulo">{titulo}</p>}
       <ul class="lista" role="list">
         {lista.map((p) => (
@@ -31,6 +33,7 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
         ))}
       </ul>
       {broma && <p class="broma">{broma}</p>}
+      <Onda />
     </section>
   )
 }
@@ -40,8 +43,8 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 22px;
-    padding-block: 40px 8px;
+    gap: 26px;
+    padding-block: 48px 8px;
     text-align: center;
   }
 

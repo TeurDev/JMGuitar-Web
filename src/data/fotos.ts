@@ -8,11 +8,16 @@
 import type { ImageMetadata } from 'astro';
 import type { Estilo } from '../lib/estilos';
 import datos from '../contenido/fotos.json';
-import { validar, z, texto } from '../lib/validar';
+import { validar, z, texto, enlace } from '../lib/validar';
 
 export interface Foto {
   src: ImageMetadata;
   alt: string;
+}
+
+/** Foto de una tira. `enlace`: a dónde lleva (publicaciones de Instagram). */
+export interface FotoTira extends Foto {
+  enlace?: string;
 }
 
 // Todas las imágenes de src/assets/fotos, por nombre de archivo
@@ -41,7 +46,8 @@ const esquema = z
       }),
     ),
     carrete: z.array(nombreArchivo).min(1),
-    instagram: z.array(nombreArchivo).min(1),
+    // Cada una: el nombre del archivo, o { archivo, enlace } para que lleve a su publicación
+    instagram: z.array(z.union([nombreArchivo, z.object({ archivo: nombreArchivo, enlace: enlace.default('') })])).min(1),
   })
   .superRefine((d, ctx) => {
     const ids = d.categorias.map((c) => c.id);
@@ -72,10 +78,36 @@ export function foto(archivo: string, alt?: string): Foto {
 // --- Fotos de diseño: cambian según el estilo elegido ---
 export type PorEstilo = Record<Estilo, Foto>;
 
-export const fotoHero: PorEstilo = { jazz: foto('directo-foco.jpg'), blues: foto('silueta-blanco.jpg'), rock: foto('estudio-apunta.jpg') };
-export const fotoFoco: PorEstilo = { jazz: foto('directo-lateral.jpg'), blues: foto('silueta-ancha.jpg'), rock: foto('estudio-moto-mira.jpg') };
-export const fotoClases: PorEstilo = { jazz: foto('estudio-strat-2.jpg'), blues: foto('silueta-blanco.jpg'), rock: foto('estudio-strat.jpg') };
-export const fotoContacto: PorEstilo = { jazz: foto('estudio-manos.jpg'), blues: foto('silueta-ancha-2.jpg'), rock: foto('estudio-chaqueta.jpg') };
+// En blues, siluetas recortadas (PNG sin fondo): se funden con el color de la página
+const siluetaMano = foto('silueta-blanco-recorte.png', 'Silueta de Jota Martínez con la guitarra');
+const siluetaPerfil = foto('silueta-ancha-recorte.png', 'Silueta de Jota Martínez con la guitarra');
+
+export const fotoHero: PorEstilo = { jazz: foto('directo-foco.jpg'), blues: siluetaMano, rock: foto('estudio-apunta.jpg') };
+export const fotoDirecto: PorEstilo = { jazz: foto('directo-lateral.jpg'), blues: siluetaPerfil, rock: foto('estudio-moto-mira.jpg') };
+export const fotoClases: PorEstilo = { jazz: foto('estudio-strat-2.jpg'), blues: siluetaMano, rock: foto('estudio-strat.jpg') };
+export const fotoContacto: PorEstilo = { jazz: foto('estudio-manos.jpg'), blues: siluetaPerfil, rock: foto('estudio-chaqueta.jpg') };
+
+/**
+ * "Mueve el foco": no hay fotos apaisadas, así que se juntan tres verticales por estilo.
+ * `posicion` es qué parte de la foto se ve (como object-position).
+ */
+export const fotosFoco: Record<Estilo, { foto: Foto; posicion: string }[]> = {
+  jazz: [
+    { foto: foto('directo-lateral.jpg'), posicion: '50% 22%' },
+    { foto: foto('directo-foco.jpg'), posicion: '50% 35%' },
+    { foto: foto('escenario-1.jpg'), posicion: '50% 62%' },
+  ],
+  blues: [
+    { foto: foto('silueta-gris-recorte.png', 'Silueta de Jota Martínez con la guitarra'), posicion: '50% 100%' },
+    { foto: siluetaMano, posicion: '50% 100%' },
+    { foto: siluetaPerfil, posicion: '50% 100%' },
+  ],
+  rock: [
+    { foto: foto('estudio-moto-mira.jpg'), posicion: '50% 35%' },
+    { foto: foto('estudio-strat.jpg'), posicion: '50% 30%' },
+    { foto: foto('estudio-moto.jpg'), posicion: '50% 20%' },
+  ],
+};
 
 /** Fotos sueltas de diseño (En directo y la sección de escenarios de la home). */
 export const fotos = {
@@ -87,7 +119,7 @@ export const fotos = {
 
 // --- Lo que viene de fotos.json ---
 export const carreteHome: Foto[] = contenido.carrete.map((a) => foto(a));
-export const tiraInstagram: Foto[] = contenido.instagram.map((a) => foto(a));
+export const tiraInstagram: FotoTira[] = contenido.instagram.map((p) => (typeof p === 'string' ? foto(p) : { ...foto(p.archivo), enlace: p.enlace }));
 
 export type Categoria = string;
 export const categorias = contenido.categorias;

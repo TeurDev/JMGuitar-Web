@@ -1,0 +1,38 @@
+---
+/**
+ * Separador: una cuerda que vibra. Los extremos están quietos y la onda crece hacia el centro.
+ * El dibujo se calcula aquí y sale como SVG, en el color del estilo activo.
+ */
+const ANCHO = 640;
+const ALTO = 28;
+const ondas = 15;
+
+const traza = (fase: number, fuerza: number) => {
+  const puntos: string[] = [];
+  for (let x = 0; x <= ANCHO; x += 4) {
+    const u = x / ANCHO;
+    const envolvente = Math.sin(Math.PI * u) ** 2;
+    const y = ALTO / 2 + Math.sin(u * ondas * 2 * Math.PI + fase) * envolvente * fuerza;
+    puntos.push(`${x} ${y.toFixed(1)}`);
+  }
+  return `M${puntos.join('L')}`;
+};
+---
+
+<svg class="onda" viewBox={`0 0 ${ANCHO} ${ALTO}`} width={ANCHO} height={ALTO} fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path class="eco" d={traza(Math.PI, 11)} stroke="currentColor" stroke-width="1.2"></path>
+  <path d={traza(0, 11)} stroke="currentColor" stroke-width="2"></path>
+</svg>
+
+<style>
+  .onda {
+    display: block;
+    width: min(640px, 100%);
+    height: auto;
+    color: var(--ac);
+  }
+
+  .eco {
+    opacity: 0.35;
+  }
+</style>

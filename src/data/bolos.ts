@@ -3,6 +3,7 @@
  * - "fecha" en formato AAAA-MM-DD. Los bolos que ya han pasado desaparecen solos al compilar la web.
  * - Sin fecha (""), el bolo sale con huecos ([DD], [Mes], [Año]) para ver cómo queda.
  * - "entradas": enlace a la venta de entradas. Si está vacío, el botón lleva a la página de contacto.
+ * - "agotado": true cambia "Entradas" por "Agotado" (se puede quitar o poner false).
  */
 import datos from '../contenido/bolos.json';
 import { validar, z, texto, enlace } from '../lib/validar';
@@ -25,6 +26,7 @@ const esquema = z.array(
     ciudad: texto,
     detalle: texto.default(''),
     entradas: enlace.default(''),
+    agotado: z.boolean({ error: 'agotado va como true o false, sin comillas' }).default(false),
   }),
 );
 

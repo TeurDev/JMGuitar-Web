@@ -48,7 +48,7 @@ import { rutas, url } from '../../lib/url';
         playsinline
         preload="none"
         disablepictureinpicture
-        disableremoteplayback
+        disableRemotePlayback
         aria-hidden="true"
         tabindex="-1"></video>
     </FotoPorEstilo>
@@ -170,12 +170,23 @@ import { rutas, url } from '../../lib/url';
     object-fit: cover;
   }
 
-  /* En blues el fondo blanco de la silueta se funde con el crema de la página */
+  /* En blues, la silueta recortada es más ancha que la caja y se sale por la izquierda */
+  :global(html[data-estilo='blues']) .fila :global(.fotos) {
+    overflow: visible;
+  }
+
   .fila :global(.foto[data-para='blues']) {
-    object-fit: contain;
-    object-position: 50% 100%;
-    filter: grayscale(1) contrast(1.2) brightness(1.12);
-    mix-blend-mode: multiply;
+    top: auto;
+    right: 0;
+    left: auto;
+    width: min(610px, 43vw); /* sin llegar a tocar el nombre */
+    max-width: none;
+    height: auto;
+    transition: opacity 0.35s;
+  }
+
+  .fila :global(.fotos.con-video .foto[data-para='blues']) {
+    opacity: 0;
   }
 
   /* Luz en jazz: se enciende al cargar y luego "respira" */
@@ -250,6 +261,14 @@ import { rutas, url } from '../../lib/url';
     }
   }
 
+  /* Tableta apaisada: la foto se queda al lado del texto, no debajo */
+  @media (min-width: 900px) and (max-width: 1080px) {
+    .fila {
+      flex-wrap: nowrap;
+      gap: 32px;
+    }
+  }
+
   @media (max-width: 899px) {
     .wrap.fila {
       flex-direction: column;
@@ -263,6 +282,19 @@ import { rutas, url } from '../../lib/url';
       flex: none;
       max-width: none;
       height: 500px;
+    }
+
+    /* Centrada; en pantallas estrechas se recorta un poco por los lados */
+    :global(html[data-estilo='blues']) .fila :global(.fotos) {
+      overflow: hidden;
+    }
+
+    .fila :global(.foto[data-para='blues']) {
+      right: auto;
+      left: 50%;
+      width: auto;
+      height: 100%;
+      transform: translateX(-50%);
     }
 
     .halo {

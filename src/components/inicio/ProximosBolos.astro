@@ -29,10 +29,13 @@ const total = todos.length;
                   <small>{fechaBolo(b).anio}</small>
                 </span>
                 <span class="sala">{b.sala}</span>
-                <span class="tenue">{b.ciudad}</span>
-                <a class="entradas con-tickets" href={b.entradas || rutas.contacto}>
+                <span class="tenue lugar">
+                  {b.ciudad}
+                  {b.detalle && <small>{b.detalle}</small>}
+                </span>
+                <a class:list={['entradas con-tickets', { agotado: b.agotado }]} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
                   <Tickets />
-                  Entradas
+                  {b.agotado ? 'Agotado' : 'Entradas'}
                 </a>
               </li>
             ))}
@@ -120,6 +123,11 @@ const total = todos.length;
     font-weight: 500;
   }
 
+  .lugar small {
+    display: block;
+    font-size: 13px;
+  }
+
   .entradas {
     display: inline-flex;
     align-items: center;
@@ -144,6 +152,10 @@ const total = todos.length;
     .todos:hover .flecha {
       transform: translateX(5px);
     }
+  }
+
+  .agotado {
+    color: var(--mu);
   }
 
   @media (max-width: 899px) {

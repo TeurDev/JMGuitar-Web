@@ -45,9 +45,9 @@ const paginas = enGrupos(bolos, POR_PAGINA);
                             {b.detalle && ` · ${b.detalle}`}
                           </span>
                         </div>
-                        <a class="boton-linea entradas con-tickets" href={b.entradas || rutas.contacto}>
+                        <a class:list={['boton-linea entradas con-tickets', { agotado: b.agotado }]} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
                           <Tickets />
-                          Entradas
+                          {b.agotado ? 'Agotado' : 'Entradas'}
                         </a>
                       </li>
                     );
@@ -248,6 +248,10 @@ const paginas = enGrupos(bolos, POR_PAGINA);
 
   .vacia .display {
     font-size: calc(48px * var(--k2));
+  }
+
+  .agotado {
+    color: var(--mu);
   }
 
   @media (max-width: 899px) {

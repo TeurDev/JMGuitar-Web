@@ -65,6 +65,12 @@ const { antetitulo, titulo, texto, fotos, textoSoloEscritorio = false } = Astro.
     object-fit: cover;
   }
 
+  /* Silueta de blues, sin fondo: entera y apoyada abajo */
+  .fila :global(.foto img[data-para='blues']) {
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+
   @media (max-width: 899px) {
     .fila {
       gap: 20px;

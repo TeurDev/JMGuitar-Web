@@ -1,28 +1,43 @@
 ---
-/** Cinta que se desplaza con los nombres de "Ha tocado con". */
+/**
+ * Cinta que se desplaza con los nombres de "Ha tocado con" (src/contenido/trayectoria.json).
+ * Son dos mitades iguales y cada una es más ancha que cualquier pantalla: así nunca queda un hueco
+ * antes de dar la vuelta. Los nombres que aún son un hueco ("[Sala]") no salen aquí.
+ */
 import { trayectoria } from '../../data/trayectoria';
 
-const nombres = trayectoria.map((t) => t.nombre);
+const nombres = trayectoria.map((t) => t.nombre).filter((n) => !n.startsWith('['));
+
+// Ancho aproximado de una vuelta en el móvil (el caso más estrecho) para saber cuántas veces repetirla
+const ANCHO_MINIMO = 4200;
+const vuelta = nombres.reduce((total, n) => total + n.length * 12 + 130, 260);
+const repeticiones = Math.ceil(ANCHO_MINIMO / vuelta);
 ---
 
-<div class="cinta">
-  <p class="sr-only">Ha tocado con: {nombres.join(', ')}.</p>
-  <div class="pista display" aria-hidden="true">
-    {
-      [0, 1].map(() => (
-        <>
-          <span class="tenue">Ha tocado con</span>
-          {nombres.map((n) => (
-            <>
-              <span>{n}</span>
-              <span class="estrella">✦</span>
-            </>
-          ))}
-        </>
-      ))
-    }
-  </div>
-</div>
+{
+  nombres.length > 0 && (
+    <div class="cinta">
+      <p class="sr-only">Ha tocado con: {nombres.join(', ')}.</p>
+      <div class="pista display" aria-hidden="true" style={`--duracion:${repeticiones * (8 + nombres.length * 7)}s`}>
+        {[0, 1].map(() => (
+          <div class="mitad">
+            {Array.from({ length: repeticiones }, () => (
+              <>
+                <span class="tenue">Ha tocado con</span>
+                {nombres.map((n) => (
+                  <>
+                    <span>{n}</span>
+                    <span class="estrella">✦</span>
+                  </>
+                ))}
+              </>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 <style>
   .cinta {
@@ -33,11 +48,18 @@ const nombres = trayectoria.map((t) => t.nombre);
 
   .pista {
     display: flex;
-    gap: 56px;
     width: max-content;
     font-size: clamp(28px, 3.2vw, 44px);
     white-space: nowrap;
-    animation: cinta 28s linear infinite;
+    animation: cinta var(--duracion) linear infinite;
+  }
+
+  /* El hueco final va dentro de cada mitad: las dos miden exactamente lo mismo */
+  .mitad {
+    display: flex;
+    flex: none;
+    gap: 56px;
+    padding-right: 56px;
   }
 
   .estrella {

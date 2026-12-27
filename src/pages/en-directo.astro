@@ -4,13 +4,13 @@ import Base from '../layouts/Base.astro';
 import EntradaPagina from '../components/EntradaPagina.astro';
 import Agenda from '../components/directo/Agenda.astro';
 import BandaContacto from '../components/BandaContacto.astro';
-import { fotoFoco, fotos } from '../data/fotos';
+import { fotoDirecto, fotos } from '../data/fotos';
 import { trayectoria } from '../data/trayectoria';
 import { rutas } from '../lib/url';
 ---
 
 <Base pagina="directo" titulo="En directo" descripcion="Próximos bolos de Jota Martínez y escenarios, artistas y festivales en los que ha tocado.">
-  <EntradaPagina antetitulo="Agenda" titulo="En directo" texto="Dónde va a sonar y dónde ha sonado." fotos={fotoFoco} />
+  <EntradaPagina antetitulo="Agenda" titulo="En directo" texto="Dónde va a sonar y dónde ha sonado." fotos={fotoDirecto} />
   <Agenda />
 
   <section class="trayectoria">

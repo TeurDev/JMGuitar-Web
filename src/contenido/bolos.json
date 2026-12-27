@@ -1,51 +1,74 @@
 [
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-01-22",
+    "sala": "Blue Santana 27",
+    "ciudad": "Bilbao",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-bilbao-372984",
+    "agotado": true
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-01-30",
+    "sala": "Círculo del Arte",
+    "ciudad": "Toledo",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-toledo-939713",
+    "agotado": true
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-02-19",
+    "sala": "Sala Camelot",
+    "ciudad": "Salamanca",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-salamanca-289381",
+    "agotado": false
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-03-19",
+    "sala": "Sala Aliatar",
+    "ciudad": "Granada",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://entradas.crashmusic.es/event/concierto-guille-toledano-granada-sala-aliatar-viernes-19-de-marzo",
+    "agotado": false
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-04-22",
+    "sala": "Sala BUT",
+    "ciudad": "Madrid",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-sala-but-643598",
+    "agotado": false
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-04-23",
+    "sala": "Sala The One",
+    "ciudad": "Alicante",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-alicante-275109",
+    "agotado": false
   },
   {
-    "fecha": "",
-    "sala": "[Sala]",
-    "ciudad": "[Ciudad]",
-    "detalle": "[Con quién o tipo de bolo]",
-    "entradas": ""
+    "fecha": "2027-05-08",
+    "sala": "Alboroto",
+    "ciudad": "Las Palmas",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.tomaticket.es/es-es/entradas-guille-toledano-en-gran-canaria",
+    "agotado": false
+  },
+  {
+    "fecha": "2027-05-09",
+    "sala": "Aguere",
+    "ciudad": "Tenerife",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.tomaticket.es/es-es/entradas-guille-toledano-en-tenerife",
+    "agotado": false
+  },
+  {
+    "fecha": "2027-06-12",
+    "sala": "Razzmatazz 1",
+    "ciudad": "Barcelona",
+    "detalle": "Con Guille Toledano",
+    "entradas": "https://www.enterticket.es/eventos/guille-toledano-razzmatazz-973385",
+    "agotado": false
   }
 ]

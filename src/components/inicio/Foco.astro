@@ -1,11 +1,25 @@
 ---
-/** "En directo": una foto en penumbra y un foco que sigue al ratón (solo escritorio). */
-import FotoPorEstilo from '../FotoPorEstilo.astro';
-import { fotoFoco } from '../../data/fotos';
+/**
+ * "En directo": fotos en penumbra y un foco que sigue al ratón (solo escritorio).
+ * Las fotos son verticales: se ponen tres juntas y los bordes se funden entre sí.
+ */
+import { Image } from 'astro:assets';
+import { fotosFoco } from '../../data/fotos';
+import { estilos } from '../../lib/estilos';
 ---
 
 <section class="foco solo-escritorio" id="foco">
-  <FotoPorEstilo fotos={fotoFoco} sizes="100vw" anchos={[1000, 1600, 2200]} class="fondo" claseFoto="foto con-filtro" />
+  <div class="por-estilo">
+    {
+      estilos.map((estilo) => (
+        <div class={`fondo ${estilo}`} data-para={estilo}>
+          {fotosFoco[estilo].map(({ foto, posicion }) => (
+            <Image src={foto.src} alt={foto.alt} widths={[680, 1000, 1330].filter((a) => a <= foto.src.width)} sizes="42vw" loading="lazy" style={`object-position:${posicion}`} />
+          ))}
+        </div>
+      ))
+    }
+  </div>
   <div class="sombra" aria-hidden="true"></div>
   <div class="wrap pie-foco">
     <h2 class="display">En directo</h2>
@@ -18,23 +32,65 @@ import { fotoFoco } from '../../data/fotos';
     --x: 50%;
     --y: 42%;
     position: relative;
-    height: 640px;
+    height: clamp(600px, 45vw, 860px);
     overflow: hidden;
     cursor: crosshair;
   }
 
-  .foco :global(.fondo),
-  .foco :global(.foto) {
+  .fondo {
     position: absolute;
     inset: 0;
-    width: 100%;
+    background: #0d0806;
+    filter: var(--filtro);
+  }
+
+  .fondo.blues {
+    background: linear-gradient(#e6e3df, #c9c5c0);
+  }
+
+  /* Tres fotos solapadas; cada una se desvanece por los lados sobre la anterior */
+  .fondo :global(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
     height: 100%;
     object-fit: cover;
   }
 
+  .fondo :global(img:nth-child(2)) {
+    left: 30%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+    z-index: 1;
+  }
+
+  .fondo :global(img:nth-child(3)) {
+    left: 60%;
+  }
+
+  /* Blues: siluetas recortadas sobre una pared clara; no hace falta fundir nada */
+  .fondo.blues :global(img) {
+    top: 12%;
+    height: 88%;
+    object-fit: contain;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .fondo.blues :global(img:nth-child(2)) {
+    top: 4%;
+    height: 96%;
+  }
+
+  /* La foto de escenario es azul y morada: aquí, en ámbar como las otras dos */
+  .fondo.jazz :global(img:nth-child(3)) {
+    filter: grayscale(1) sepia(1) saturate(3.2) hue-rotate(-24deg) brightness(0.85) contrast(1.1);
+  }
+
   .sombra {
     position: absolute;
-    inset: 0;
+    inset: -1px;
     background: radial-gradient(circle 280px at var(--x) var(--y), rgb(0 0 0 / 0) 25%, rgb(6 4 2 / 0.93) 100%);
   }
 

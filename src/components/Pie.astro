@@ -40,6 +40,11 @@ const otras = [
 
     <div class="legal">
       <span>© {new Date().getFullYear()} {site.nombre}</span>
+      {site.creditos.nombre && (
+        <span class="creditos">
+          Página web hecha por {site.creditos.url ? <a href={site.creditos.url} target="_blank" rel="noopener">{site.creditos.nombre}</a> : <b>{site.creditos.nombre}</b>}
+        </span>
+      )}
       <nav class="enlaces-legales" aria-label="Información legal">
         <a href={rutas.avisoLegal}>Aviso legal</a>
         <span aria-hidden="true">|</span>
@@ -150,18 +155,40 @@ const otras = [
   }
 
   .legal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     gap: 8px 20px;
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--ln);
+    margin-top: 20px;
+    padding-top: 12px;
     font-size: 13px;
     color: var(--mu);
   }
 
+  .enlaces-legales {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .creditos b,
+  .creditos a {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
   @media (max-width: 899px) {
+    .legal {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .enlaces-legales {
+      grid-column: auto;
+      justify-self: center;
+    }
+
     .redes {
       flex-direction: column;
       align-items: flex-start;

@@ -28,6 +28,8 @@ const esquema = z.object({
     youtube: enlace,
     tiktok: enlace,
   }),
+  // Quién ha hecho la web (sale en el pie). Sin enlace, sale solo el nombre
+  creditos: z.object({ nombre: texto, url: enlace }),
 });
 
 const general = validar(esquema, datos, 'general.json');
@@ -42,12 +44,20 @@ export const site = {
   ciudad: general.contacto.ciudad,
   titular: general.titular,
   redes: general.redes,
+  creditos: general.creditos,
 };
 
 /** Enlace de WhatsApp con el mensaje ya escrito. */
 export function enlaceWhatsApp(texto?: string): string {
   const base = `https://wa.me/${site.whatsapp}`;
   return texto ? `${base}?text=${encodeURIComponent(texto)}` : base;
+}
+
+/** El teléfono para leerlo: "34662569151" → "+34 662 569 151". */
+export function telefonoLegible(numero = site.whatsapp): string {
+  const espanol = numero.match(/^34(\d{3})(\d{3})(\d{3})$/);
+  if (espanol) return `+34 ${espanol.slice(1).join(' ')}`;
+  return numero && `+${numero}`;
 }
 
 /** Devuelve el valor o un hueco entre corchetes si aún no está. */

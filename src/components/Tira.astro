@@ -2,14 +2,14 @@
 /**
  * Tira de fotos que se mueve sola y se arrastra.
  * - variante "carrete": negativo de película, fotos verticales con el filtro del estilo.
- * - variante "instagram": cuadradas, sin filtro, cada una enlaza al perfil.
+ * - variante "instagram": cuadradas, sin filtro, cada una enlaza a su publicación (o al perfil si no tiene enlace).
  */
 import { Image } from 'astro:assets';
-import type { Foto } from '../data/fotos';
+import type { FotoTira } from '../data/fotos';
 import { site } from '../data/site';
 
 interface Props {
-  fotos: Foto[];
+  fotos: FotoTira[];
   variante?: 'carrete' | 'instagram';
   /** Píxeles por segundo (negativo: hacia la izquierda). */
   velocidad?: number;
@@ -29,7 +29,7 @@ const esIg = variante === 'instagram';
         dobles.map((foto, i) => (
           <li aria-hidden={i >= fotos.length ? 'true' : undefined}>
             {esIg ? (
-              <a href={site.redes.instagram.url} draggable="false" tabindex={i >= fotos.length ? -1 : undefined} aria-label="Ver en Instagram">
+              <a href={foto.enlace || site.redes.instagram.url} target="_blank" rel="noopener" draggable="false" tabindex={i >= fotos.length ? -1 : undefined} aria-label="Ver en Instagram">
                 <Image src={foto.src} alt="" width={340} height={340} densities={[1, 1.5]} fit="cover" loading="lazy" draggable="false" />
               </a>
             ) : (
@@ -55,14 +55,19 @@ const esIg = variante === 'instagram';
   }
 
   .tira {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+    overflow: hidden;
+    touch-action: pan-y; /* el dedo en vertical baja la página; en horizontal mueve la tira */
     cursor: grab;
   }
 
-  .tira::-webkit-scrollbar {
-    display: none;
+  .tira:global(.arrastrando) {
+    cursor: grabbing;
+  }
+
+  /* Sin JavaScript se puede desplazar a mano */
+  :global(html:not(.js)) .tira {
+    overflow-x: auto;
+    touch-action: auto;
   }
 
   .carrete .tira {
@@ -75,10 +80,12 @@ const esIg = variante === 'instagram';
     margin: 0;
     padding: 0;
     list-style: none;
+    will-change: transform;
   }
 
   .tira :global(img) {
     user-select: none;
+    -webkit-touch-callout: none;
     -webkit-user-drag: none;
     object-fit: cover;
   }
