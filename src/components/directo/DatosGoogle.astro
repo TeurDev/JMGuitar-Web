@@ -1,0 +1,36 @@
+---
+/**
+ * Los próximos bolos contados para Google (datos estructurados schema.org). No se ve nada en la página.
+ * Sale todo de bolos.json. Si el detalle es "Con Fulano", el concierto se anuncia a nombre de Fulano, con Jota de músico.
+ */
+import { proximosBolos } from '../../data/bolos';
+import { site } from '../../data/site';
+import { rutas, url } from '../../lib/url';
+
+const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
+const jota = { '@type': 'Person', name: site.nombre, jobTitle: site.oficio, url: absoluta(rutas.inicio), sameAs: [site.redes.instagram.url] };
+
+const eventos = proximosBolos()
+  .filter((b) => b.fecha && b.ciudad)
+  .map((b) => {
+    const artista = b.detalle.match(/^con (.+)$/i)?.[1];
+    return {
+      '@type': 'MusicEvent',
+      name: `${artista ?? site.nombre} en ${b.ciudad}`,
+      description: artista ? `Concierto de ${artista} con ${site.nombre} a la guitarra en ${b.sala}, ${b.ciudad}.` : `Concierto de ${site.nombre} en ${b.sala}, ${b.ciudad}.`,
+      startDate: b.fecha,
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location: { '@type': 'Place', name: b.sala, address: { '@type': 'PostalAddress', addressLocality: b.ciudad } },
+      image: [absoluta(url('og.jpg'))],
+      performer: artista ? [{ '@type': 'MusicGroup', name: artista }, jota] : jota,
+      ...(b.entradas && {
+        offers: { '@type': 'Offer', url: b.entradas, availability: `https://schema.org/${b.agotado ? 'SoldOut' : 'InStock'}` },
+      }),
+    };
+  });
+
+const datos = JSON.stringify({ '@context': 'https://schema.org', '@graph': eventos }).replaceAll('<', '\\u003c');
+---
+
+{eventos.length > 0 && <script is:inline type="application/ld+json" set:html={datos} />}

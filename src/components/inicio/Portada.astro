@@ -9,6 +9,10 @@ import Icono from '../Icono.astro';
 import { fotoHero } from '../../data/fotos';
 import { site } from '../../data/site';
 import { rutas, url } from '../../lib/url';
+
+// Forma real del sonido de riff.mp4, en 56 trozos (0 a 100). Si cambia el vídeo, hay que volver a medirla
+const onda = [28, 64, 51, 57, 60, 57, 46, 43, 65, 83, 67, 79, 52, 51, 48, 56, 51, 55, 53, 51, 41, 42, 50, 55, 48, 53, 62, 64, 48, 44, 47, 46, 56, 50, 48, 44, 67, 70, 59, 62, 57, 52, 46, 53, 54, 75, 79, 100, 56, 58, 94, 77, 79, 65, 29, 18];
+const barras = onda.map((v) => Math.max(0.14, ((v - 14) / 86) ** 1.3).toFixed(2));
 ---
 
 <section class="portada">
@@ -22,9 +26,18 @@ import { rutas, url } from '../../lib/url';
         <a href={rutas.clases} class="boton-linea">Clases de guitarra</a>
         <a href={site.redes.instagram.url} class="boton-linea ig" aria-label="Instagram"><Icono nombre="instagram" grosor={2.2} /><span>Instagram</span></a>
         <button type="button" class="riff activa-linea" id="riff" aria-pressed="false">
-          <Icono nombre="play" tamano={22} class="riff-play" />
-          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="subraya">Escuchar un riff de <span data-estilo-texto>jazz</span></span>
+          <svg class="riff-icono" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle class="aro" cx="12" cy="12" r="10" />
+            <circle class="avance" cx="12" cy="12" r="10" pathLength="1" />
+            <path class="triangulo" d="M10 8.5v7l5.5-3.5z" />
+            <rect class="cuadrado" x="9" y="9" width="6" height="6" rx="1" fill="currentColor" />
+          </svg>
+          <span class="riff-hueco">
+            <span class="subraya">Escuchar un riff de <span data-estilo-texto>jazz</span></span>
+            <span class="onda" aria-hidden="true">
+              {barras.map((a, i) => <i style={`--a:${a};--i:${i}`} />)}
+            </span>
+          </span>
         </button>
       </div>
     </div>
@@ -107,61 +120,119 @@ import { rutas, url } from '../../lib/url';
     font-size: 15px;
     font-weight: 500;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .riff :global(.riff-play) {
+  .riff-icono {
+    flex: none;
     transition:
       transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
       color 0.35s;
   }
 
+  .riff-icono > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .aro {
+    transition: opacity 0.4s;
+  }
+
+  .avance {
+    rotate: -90deg;
+    stroke: var(--ac);
+    stroke-width: 2.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--parte, 0));
+    opacity: 0;
+  }
+
+  .cuadrado {
+    stroke: none;
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
   @media (hover: hover) {
-    .riff:hover :global(.riff-play) {
+    .riff:hover .riff-icono {
       color: var(--ac);
       transform: scale(1.14);
     }
   }
 
-  .eq {
-    display: none;
-    align-items: flex-end;
-    gap: 3px;
-    height: 14px;
-  }
-
-  .eq i {
+  /* Mientras suena, el texto deja su sitio a la onda del propio riff, que se va encendiendo */
+  .riff-hueco {
+    position: relative;
     display: block;
-    width: 3px;
-    height: 14px;
-    background: currentColor;
-    transform-origin: bottom;
-    animation: eq 0.7s ease-in-out infinite alternate;
   }
 
-  .eq i:nth-child(2) {
-    animation-delay: -0.3s;
+  .riff-hueco > .subraya {
+    transition:
+      opacity 0.3s 0.25s,
+      translate 0.45s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .eq i:nth-child(3) {
-    animation-delay: -0.5s;
-  }
-
-  .eq i:nth-child(4) {
-    animation-delay: -0.15s;
-  }
-
-  .riff[aria-pressed='true'] .eq {
+  .onda {
+    position: absolute;
+    inset: 50% 0 auto;
     display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 34px;
+    margin-top: -17px;
+    pointer-events: none;
   }
 
-  .riff[aria-pressed='true'] :global(.riff-play) {
-    display: none;
+  .onda i {
+    /* 1 cuando ya ha sonado; "cerca" vale 1 en la barra que suena ahora y se apaga hacia los lados */
+    --sonada: clamp(0, var(--cabeza, 0) - var(--i), 1);
+    --lejos: max(var(--cabeza, 0) - var(--i) - 0.5, var(--i) + 0.5 - var(--cabeza, 0));
+    --cerca: max(0, 1 - var(--lejos) / 4);
+    flex: 1;
+    height: calc(var(--a) * (72% + 28% * var(--cerca)));
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ac) calc(var(--sonada) * 100%), color-mix(in srgb, var(--fg) 32%, transparent));
+    opacity: 0;
+    transform: scaleY(0);
+    transition:
+      transform 0.3s ease-in,
+      opacity 0.3s;
   }
 
-  @keyframes eq {
-    from {
-      transform: scaleY(0.2);
-    }
+  .riff[aria-pressed='true'] .onda i {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) calc(0.12s + var(--i) * 9ms),
+      opacity 0.2s calc(0.12s + var(--i) * 9ms);
+  }
+
+  .riff[aria-pressed='true'] .riff-hueco > .subraya {
+    opacity: 0;
+    translate: 0 -8px;
+    transition-delay: 0s;
+  }
+
+  .riff[aria-pressed='true'] .aro {
+    opacity: 0.25;
+  }
+
+  .riff[aria-pressed='true'] .avance {
+    opacity: 1;
+  }
+
+  .riff[aria-pressed='true'] .triangulo {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  .riff[aria-pressed='true'] .cuadrado {
+    opacity: 1;
+    transform: none;
   }
 
   /* Foto */
@@ -340,6 +411,15 @@ import { rutas, url } from '../../lib/url';
       border-radius: 12px;
       background: var(--bg-2);
     }
+
+    .riff[aria-pressed='true'] .riff-hueco {
+      width: 100%;
+      margin-right: 8px;
+    }
+
+    .onda {
+      gap: 2px;
+    }
   }
 </style>
 
@@ -360,6 +440,7 @@ import { rutas, url } from '../../lib/url';
 
   if (contenedor && video && riff) {
     // nada: se ve la foto · encima: el ratón está sobre la foto (sin sonido) · riff: suena el riff
+    const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let modo: 'nada' | 'encima' | 'riff' = 'nada';
 
     const cargar = () => {
@@ -370,10 +451,21 @@ import { rutas, url } from '../../lib/url';
     // El vídeo solo aparece cuando de verdad está reproduciéndose (si tarda en cargar, se sigue viendo la foto)
     video.addEventListener('playing', () => modo !== 'nada' && mostrar(true));
 
+    // En móvil el icono pasa del centro a la izquierda (y vuelve): que se deslice en vez de saltar
+    const icono = riff.querySelector<SVGElement>('.riff-icono');
+    const pulsado = (si: boolean) => {
+      const antes = icono?.getBoundingClientRect().left ?? 0;
+      riff.setAttribute('aria-pressed', String(si));
+      const dx = antes - (icono?.getBoundingClientRect().left ?? 0);
+      if (Math.abs(dx) > 2 && !sinMovimiento) {
+        icono?.animate({ transform: [`translateX(${dx}px)`, 'none'] }, { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      }
+    };
+
     const parar = () => {
       modo = 'nada';
       mostrar(false);
-      riff.setAttribute('aria-pressed', 'false');
+      pulsado(false);
       setTimeout(() => {
         if (modo === 'nada') {
           video.pause();
@@ -382,9 +474,18 @@ import { rutas, url } from '../../lib/url';
       }, 350);
     };
 
+    // La onda y el aro siguen al sonido
+    const barras = riff.querySelectorAll('.onda i').length;
+    const seguir = () => {
+      if (modo !== 'riff') return;
+      const parte = video.duration ? Math.min(1, video.currentTime / video.duration) : 0;
+      riff.style.setProperty('--parte', parte.toFixed(4));
+      riff.style.setProperty('--cabeza', (parte * barras).toFixed(2));
+      requestAnimationFrame(seguir);
+    };
+
     // Escritorio: al pasar el ratón por la foto, el vídeo en bucle y sin sonido
     const conRaton = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (conRaton && !sinMovimiento) {
       contenedor.addEventListener('mouseenter', () => {
         if (modo !== 'nada') return;
@@ -401,12 +502,15 @@ import { rutas, url } from '../../lib/url';
     riff.addEventListener('click', () => {
       if (modo === 'riff') return parar();
       modo = 'riff';
-      riff.setAttribute('aria-pressed', 'true');
+      pulsado(true);
+      riff.style.setProperty('--parte', '0');
+      riff.style.setProperty('--cabeza', '0');
       cargar();
       video.loop = false;
       video.muted = false;
       video.currentTime = 0;
       video.play().catch(parar);
+      requestAnimationFrame(seguir);
     });
 
     video.addEventListener('ended', () => modo === 'riff' && parar());

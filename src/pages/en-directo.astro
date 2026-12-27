@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import EntradaPagina from '../components/EntradaPagina.astro';
 import Agenda from '../components/directo/Agenda.astro';
+import DatosGoogle from '../components/directo/DatosGoogle.astro';
 import Puntos from '../components/Puntos.astro';
 import BandaContacto from '../components/BandaContacto.astro';
 import { fotoDirecto, fotos } from '../data/fotos';
@@ -17,6 +18,7 @@ const grupos = enGrupos(trayectoria, 3);
 <Base pagina="directo" titulo="En directo" descripcion="Próximos bolos de Jota Martínez y escenarios, artistas y festivales en los que ha tocado.">
   <EntradaPagina antetitulo="Agenda" titulo="En directo" texto="Dónde va a sonar y dónde ha sonado." fotos={fotoDirecto} />
   <Agenda />
+  <DatosGoogle />
 
   <section class="trayectoria">
     <div class="wrap fila">

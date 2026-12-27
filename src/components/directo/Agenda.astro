@@ -4,6 +4,7 @@
  * con los botones o deslizando el dedo. Sin fechas, muestra un aviso con enlace a Instagram.
  */
 import Icono from '../Icono.astro';
+import CuentaAtras from '../CuentaAtras.astro';
 import Puntos from '../Puntos.astro';
 import Tickets from '../Tickets.astro';
 import TicketRoto from '../TicketRoto.astro';
@@ -30,10 +31,11 @@ const paginas = enGrupos(bolos, POR_PAGINA);
             <div class="pista">
               {paginas.map((pagina, p) => (
                 <ul class="pagina" role="list" aria-label={`Fechas ${p * POR_PAGINA + 1} a ${p * POR_PAGINA + pagina.length}`} inert={p > 0}>
-                  {pagina.map((b) => {
+                  {pagina.map((b, i) => {
                     const { dia, mes, anio } = fechaBolo(b);
                     return (
                       <li class="bolo">
+                        {p === 0 && i === 0 && <CuentaAtras fecha={b.fecha} />}
                         <div class="fecha">
                           <span class="display">{dia}</span>
                           <small>
@@ -102,7 +104,7 @@ const paginas = enGrupos(bolos, POR_PAGINA);
     align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 14px;
   }
 
   .cabeza p {
@@ -112,6 +114,7 @@ const paginas = enGrupos(bolos, POR_PAGINA);
 
   /* Páginas en fila: solo se ve una; el alto es el de la página más alta, así no salta */
   .ventana {
+    padding-top: 16px; /* sitio para la etiqueta de la cuenta atrás */
     overflow: hidden;
   }
 
@@ -142,6 +145,7 @@ const paginas = enGrupos(bolos, POR_PAGINA);
   }
 
   .bolo {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

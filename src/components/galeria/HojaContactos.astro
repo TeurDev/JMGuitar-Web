@@ -11,7 +11,7 @@ import { galeria } from '../../data/fotos';
 const fotos = await Promise.all(
   galeria.map(async (foto, i) => {
     const grande = await getImage({ src: foto.src, width: Math.min(1600, foto.src.width), format: 'webp' });
-    return { ...foto, codigo: `${String(i + 1).padStart(2, '0')}A`, grande: grande.src };
+    return { ...foto, medidas: `${grande.attributes.width}x${grande.attributes.height}`, codigo: `${String(i + 1).padStart(2, '0')}A`, grande: grande.src };
   }),
 );
 
@@ -24,7 +24,7 @@ const fotos = await Promise.all(
       {
         fotos.map((f, i) => (
           <li data-categoria={f.categoria}>
-            <button type="button" class="celda" data-indice={i} data-grande={f.grande} data-codigo={f.codigo} data-alt={f.alt} data-descripcion={f.descripcion} aria-label={`Ver la foto ${f.codigo} en grande`}>
+            <button type="button" class="celda" data-indice={i} data-grande={f.grande} data-medidas={f.medidas} data-codigo={f.codigo} data-alt={f.alt} data-descripcion={f.descripcion} aria-label={`Ver la foto ${f.codigo} en grande`}>
               <span class="codigo">{f.codigo}</span>
               <Image src={f.src} alt={f.alt} widths={[240, 400, 600]} sizes="(max-width: 899px) 33vw, 300px" loading="lazy" class="con-filtro" />
             </button>
@@ -166,6 +166,16 @@ const fotos = await Promise.all(
     will-change: transform;
   }
 
+  /* Copia de la foto que vuela entre la miniatura y el visor */
+  .visor :global(.vuelo) {
+    position: fixed;
+    z-index: 1;
+    max-width: none;
+    margin: 0;
+    pointer-events: none;
+    will-change: transform, clip-path;
+  }
+
   .escenario img.cambiando {
     opacity: 0;
   }
@@ -302,6 +312,7 @@ const fotos = await Promise.all(
 
   /** Cambia de foto con un pequeño fundido (botones y teclado). */
   function cambiar(d: number) {
+    aterrizar();
     if (!foto || reduceMovimiento) return mostrar(actual + d);
     foto.classList.add('cambiando');
     setTimeout(() => {
@@ -316,18 +327,113 @@ const fotos = await Promise.all(
     }, 180);
   }
 
+  /*
+   * La foto crece desde su miniatura al abrir y vuelve a ella al cerrar.
+   * La miniatura está recortada y la grande no: se anima el tamaño y a la vez el recorte.
+   */
+  type Caja = { left: number; top: number; width: number; height: number };
+  const CURVA = 'cubic-bezier(.2,.75,.2,1)';
+  let vuelo: HTMLImageElement | null = null;
+
+  function aterrizar() {
+    vuelo?.remove();
+    vuelo = null;
+    if (foto) foto.style.visibility = '';
+    document.querySelectorAll<HTMLElement>('.celda img').forEach((m) => (m.style.visibility = ''));
+  }
+
+  /** Fotogramas para que la foto en "grande" se vea como la miniatura en "mini". */
+  function encajar(grande: Caja, mini: Caja) {
+    const s = Math.max(mini.width / grande.width, mini.height / grande.height);
+    const x = mini.left + mini.width / 2 - grande.left - grande.width / 2;
+    const y = mini.top + mini.height / 2 - grande.top - grande.height / 2;
+    const rx = Math.max(0, (grande.width - mini.width / s) / 2);
+    const ry = Math.max(0, (grande.height - mini.height / s) / 2);
+    return { transform: `translate(${x}px, ${y}px) scale(${s})`, clipPath: `inset(${ry}px ${rx}px)` };
+  }
+
+  function despegar(src: string, caja: Caja) {
+    aterrizar();
+    vuelo = new Image();
+    vuelo.src = src;
+    vuelo.alt = '';
+    vuelo.className = 'vuelo con-filtro';
+    for (const k of ['left', 'top', 'width', 'height'] as const) vuelo.style[k] = `${caja[k]}px`;
+    visor!.append(vuelo);
+    foto!.style.visibility = 'hidden';
+    return vuelo;
+  }
+
+  const EN_SU_SITIO = { transform: 'none', clipPath: 'inset(0px 0px)' };
+
+  async function abrir(b: HTMLButtonElement) {
+    if (!visor || !foto || !escenario) return;
+    const mini = b.querySelector('img');
+    mostrar(visibles.indexOf(b));
+    visor.showModal();
+    const [w, h] = (b.dataset.medidas ?? '').split('x').map(Number);
+    if (reduceMovimiento || !mini || !w || !h) return;
+
+    const e = escenario.getBoundingClientRect();
+    const s = Math.min(1, Math.min(e.width, 1000) / w, e.height / h);
+    const caja = { left: e.left + (e.width - w * s) / 2, top: e.top + (e.height - h * s) / 2, width: w * s, height: h * s };
+    const copia = despegar(mini.currentSrc || mini.src, caja);
+    const salida = encajar(caja, mini.getBoundingClientRect());
+    mini.style.visibility = 'hidden';
+    visor.animate({ backgroundColor: ['rgb(5 4 3 / 0)', 'rgb(5 4 3 / 0.96)'] }, { duration: 380, easing: 'ease-out' });
+    visor.animate({ opacity: [0, 1] }, { duration: 380, pseudoElement: '::backdrop' });
+    visor.querySelectorAll('.redondo, .controles span, .pista-gesto').forEach((c) => c.animate({ opacity: [0, 0, 1] }, { duration: 520 }));
+    await copia.animate([salida, EN_SU_SITIO], { duration: 480, easing: CURVA }).finished;
+    // La copia se queda hasta que la foto grande está lista, así no hay parpadeo
+    await foto.decode().catch(() => {});
+    if (vuelo === copia) aterrizar();
+  }
+
+  let cerrando = false;
+  async function cerrar() {
+    if (!visor?.open || !foto || cerrando) return;
+    const mini = visibles[actual]?.querySelector('img');
+    if (reduceMovimiento || !mini) return visor.close();
+    cerrando = true;
+    // Si se ha pasado de foto, la página se coloca (tapada) donde está la miniatura
+    let r = mini.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) {
+      mini.scrollIntoView({ block: 'center', behavior: 'instant' });
+      r = mini.getBoundingClientRect();
+    }
+    const enVuelo = vuelo?.getBoundingClientRect();
+    const caja = foto.naturalWidth && !enVuelo ? foto.getBoundingClientRect() : enVuelo;
+    if (caja?.width) {
+      const copia = despegar(enVuelo ? vuelo!.src : foto.currentSrc, caja);
+      mini.style.visibility = 'hidden';
+      const o = { duration: 360, easing: CURVA, fill: 'forwards' as const };
+      const fondo = visor.animate({ backgroundColor: 'rgb(5 4 3 / 0)' }, o);
+      const telon = visor.animate({ opacity: 0 }, { ...o, pseudoElement: '::backdrop' });
+      const mandos = [...visor.querySelectorAll('.redondo, .controles span, .pista-gesto, .descripcion')].map((c) => c.animate({ opacity: 0 }, { ...o, duration: 160 }));
+      await copia.animate([EN_SU_SITIO, encajar(caja, r)], o).finished;
+      visor.close();
+      [fondo, telon, ...mandos].forEach((a) => a.cancel());
+    } else visor.close();
+    cerrando = false;
+  }
+
+  // Escape
+  visor?.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    cerrar();
+  });
+
   botonesFiltro.forEach((b) => b.addEventListener('click', () => filtrar(b.dataset.filtro ?? 'todo')));
 
   document.getElementById('rejilla')?.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('.celda');
     if (!b || !visor) return;
-    mostrar(visibles.indexOf(b));
-    visor.showModal();
+    abrir(b);
   });
 
   visor?.addEventListener('click', (e) => {
     const accion = (e.target as Element).closest<HTMLElement>('[data-visor]')?.dataset.visor;
-    if (accion === 'cerrar' || e.target === visor || e.target === escenario) visor.close();
+    if (accion === 'cerrar' || e.target === visor || e.target === escenario) cerrar();
     if (accion === 'anterior') cambiar(-1);
     if (accion === 'siguiente') cambiar(1);
   });
@@ -338,6 +444,7 @@ const fotos = await Promise.all(
   });
 
   visor?.addEventListener('close', () => {
+    aterrizar();
     visor.style.removeProperty('--opacidad');
     if (foto) foto.style.transform = '';
   });
@@ -361,7 +468,8 @@ const fotos = await Promise.all(
       });
 
     escenario.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
+      if (e.pointerType === 'mouse' || cerrando) return;
+      aterrizar();
       gesto = { x: e.clientX, y: e.clientY, eje: null, id: e.pointerId };
       try {
         escenario.setPointerCapture(e.pointerId);
@@ -399,8 +507,7 @@ const fotos = await Promise.all(
         await new Promise(requestAnimationFrame);
         await animar('translateX(0)', 300);
       } else if (eje === 'y' && Math.abs(dy) > 90) {
-        await animar(`translateY(${Math.sign(dy) * window.innerHeight}px)`, 220);
-        visor.close();
+        cerrar();
       } else {
         visor.style.removeProperty('--opacidad');
         await animar('', 250);

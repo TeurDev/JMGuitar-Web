@@ -265,7 +265,8 @@ const pistas = {
 
     const redactar = () => {
       const esBolo = motivo() === 'bolo';
-      let texto = `Hola Jota, soy ${nombre.value.trim() || '[tu nombre]'}. ${esBolo ? 'Te escribo por un bolo.' : 'Te escribo por las clases de guitarra.'}`;
+      const quien = nombre.value.trim();
+      let texto = `Hola Jota${quien ? `, soy ${quien}` : ''}. ${esBolo ? 'Te escribo por un bolo.' : 'Te escribo por las clases de guitarra.'}`;
       if (mensaje.value.trim()) texto += `\n\n${mensaje.value.trim()}`;
       whatsapp.href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
       correo.href = `mailto:${email}?subject=${encodeURIComponent(esBolo ? 'Contratación' : 'Clases de guitarra')}&body=${encodeURIComponent(texto)}`;

@@ -2,6 +2,7 @@
 /** Los 4 próximos bolos. En móvil, tarjetas que se deslizan. */
 import { proximosBolos, fechaBolo } from '../../data/bolos';
 import { rutas } from '../../lib/url';
+import CuentaAtras from '../CuentaAtras.astro';
 import Tickets from '../Tickets.astro';
 import TicketRoto from '../TicketRoto.astro';
 import EnlaceFila from '../EnlaceFila.astro';
@@ -22,8 +23,9 @@ const total = todos.length;
       {
         bolos.length > 0 ? (
           <ul class="tarjetas" role="list">
-            {bolos.map((b) => (
+            {bolos.map((b, i) => (
               <li class="bolo">
+                {i === 0 && <CuentaAtras fecha={b.fecha} />}
                 <span class="fecha">
                   <span class="display">{fechaBolo(b).corta}</span>
                   <small>{fechaBolo(b).anio}</small>
@@ -136,6 +138,7 @@ const total = todos.length;
   }
 
   .bolo {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -221,7 +224,7 @@ const total = todos.length;
       display: flex;
       gap: 12px;
       margin-inline: -20px;
-      padding-inline: 20px;
+      padding: 18px 20px 0;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
@@ -242,6 +245,7 @@ const total = todos.length;
       padding: 20px;
       border: 1px solid var(--ln);
       border-radius: 14px;
+      --cuenta-x: 19px;
       scroll-snap-align: start;
     }
 
