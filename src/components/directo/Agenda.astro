@@ -36,7 +36,7 @@ const paginas = enGrupos(bolos, POR_PAGINA);
                         <div class="fecha">
                           <span class="display">{dia}</span>
                           <small>
-                            {mes} <span class="anio">{anio}</span>
+                            <b>{mes}</b> <span class="anio">{anio}</span>
                           </small>
                         </div>
                         <div class="lugar">
@@ -169,9 +169,16 @@ const paginas = enGrupos(bolos, POR_PAGINA);
     color: var(--mu);
   }
 
+  /* El mes, bien visible; el año, en segundo plano */
+  .fecha b {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--fg);
+  }
+
   .anio {
     margin-left: 4px;
-    color: var(--fg);
   }
 
   .lugar {
@@ -287,6 +294,10 @@ const paginas = enGrupos(bolos, POR_PAGINA);
     .fecha small {
       font-size: 11px;
       letter-spacing: 0.12em;
+    }
+
+    .fecha b {
+      font-size: 16px;
     }
 
     .anio {

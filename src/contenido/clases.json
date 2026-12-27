@@ -1,40 +1,40 @@
 {
   "temas": {
     "jazz": [
-      "Acordes y voicings con color",
-      "Comping y walking bass",
-      "Improvisar sobre standards",
-      "Lectura y armonía aplicada"
+      "Acordes, ritmo y buena base",
+      "Canciones de jazz que te gusten",
+      "Escalas y tus primeros solos",
+      "Oído, soltura y buen sonido"
     ],
     "blues": [
-      "La escala de blues y los bends",
-      "Shuffle y groove de 12 compases",
-      "Turnarounds y licks clásicos",
-      "Tocar con feeling: dinámica y silencio"
+      "Acordes, ritmo y buena base",
+      "Canciones de blues que te gusten",
+      "Escalas y tus primeros solos",
+      "Oído, soltura y buen sonido"
     ],
     "rock": [
-      "Riffs, power chords y palm mute",
-      "Técnica de púa y velocidad",
-      "Solos que se recuerdan",
-      "Tu sonido: ampli, pedales y tono"
+      "Acordes, ritmo y buena base",
+      "Canciones de rock que te gusten",
+      "Escalas y tus primeros solos",
+      "Oído, soltura y buen sonido"
     ]
   },
   "formato": [
     {
       "etiqueta": "Modalidad",
-      "valor": "[Presencial / online]"
+      "valor": "Online"
     },
     {
       "etiqueta": "Niveles",
-      "valor": "[Niveles]"
+      "valor": "Todos los niveles"
     },
     {
       "etiqueta": "Duración",
-      "valor": "[Duración]"
+      "valor": "1 hora, aproximadamente"
     },
     {
       "etiqueta": "Dónde",
-      "valor": "[Ciudad / zona]"
+      "valor": "Online, desde Madrid"
     }
   ],
   "mostrarPrecios": false,
@@ -75,19 +75,19 @@
   "preguntas": [
     {
       "pregunta": "¿Necesito tener guitarra?",
-      "respuesta": "[Respuesta de Jota]"
+      "respuesta": "Sí, necesitas una para la clase y para practicar entre semana. No hace falta que sea cara: con que esté afinada y sea cómoda, vale para empezar."
     },
     {
       "pregunta": "¿Sirve si empiezo de cero?",
-      "respuesta": "[Respuesta de Jota]"
+      "respuesta": "Sí. Empezamos por lo básico y vamos a tu ritmo, sin prisa. Y si ya tocas, partimos de lo que sabes."
     },
     {
       "pregunta": "¿Eléctrica o acústica?",
-      "respuesta": "[Respuesta de Jota]"
+      "respuesta": "La que tú quieras. Las clases sirven para las dos, así que elige la que más te apetezca tocar."
     },
     {
       "pregunta": "¿Puedo hacerlas online?",
-      "respuesta": "[Respuesta de Jota]"
+      "respuesta": "Sí, de hecho todas las clases son online. Solo necesitas tu guitarra, buena conexión y un móvil, tablet u ordenador con cámara."
     }
   ]
 }
