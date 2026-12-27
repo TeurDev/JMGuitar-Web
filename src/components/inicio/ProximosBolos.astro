@@ -2,6 +2,7 @@
 /** Los 4 próximos bolos. En móvil, tarjetas que se deslizan. */
 import { proximosBolos, fechaBolo } from '../../data/bolos';
 import { rutas } from '../../lib/url';
+import Icono from '../Icono.astro';
 import Tickets from '../Tickets.astro';
 import TicketRoto from '../TicketRoto.astro';
 import EnlaceFila from '../EnlaceFila.astro';
@@ -34,12 +35,17 @@ const total = todos.length;
                   {b.ciudad}
                   {b.detalle && <small>{b.detalle}</small>}
                 </span>
-                <a class:list={['entradas', b.agotado ? 'agotado con-ticket-roto' : 'con-tickets']} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
+                <a class:list={['boton-linea entradas', b.agotado ? 'agotado con-ticket-roto' : 'con-tickets']} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
                   {b.agotado ? <TicketRoto /> : <Tickets />}
                   {b.agotado ? 'Agotado' : 'Entradas'}
                 </a>
               </li>
             ))}
+            <li class="solo-movil mas">
+              <a href={rutas.directo} aria-label={`Ver todos los bolos (${total})`}>
+                <Icono nombre="flecha-der" tamano={26} grosor={2} />
+              </a>
+            </li>
           </ul>
         ) : (
           <p class="tenue">Nuevas fechas muy pronto.</p>
@@ -130,11 +136,10 @@ const total = todos.length;
   }
 
   .entradas {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 15px;
-    font-weight: 600;
+    align-self: center;
+    min-height: 44px;
+    padding-inline: 18px;
+    font-size: 14px;
   }
 
   .todos {
@@ -156,7 +161,15 @@ const total = todos.length;
   }
 
   .agotado {
+    border-color: var(--agotado);
     color: var(--agotado);
+  }
+
+  @media (hover: hover) {
+    .agotado:hover {
+      border-color: var(--agotado);
+      background: color-mix(in srgb, var(--agotado) 14%, transparent);
+    }
   }
 
   @media (max-width: 899px) {
@@ -206,9 +219,29 @@ const total = todos.length;
     }
 
     .bolo .entradas {
-      width: 100%;
-      padding-top: 12px;
-      border-top: 1px dashed var(--ln);
+      align-self: stretch;
+      margin-top: auto;
+      translate: 0 4px;
+    }
+
+    /* Al final de las tarjetas: un botón redondo que lleva a todos los bolos */
+    .tarjetas .mas {
+      display: flex !important;
+      flex: none;
+      align-items: center;
+      padding-inline: 12px 20px;
+      scroll-snap-align: end;
+    }
+
+    .mas a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border: 1px solid var(--fg);
+      border-radius: 50%;
+      color: var(--fg);
     }
 
     .lista :global(.todos-movil) {

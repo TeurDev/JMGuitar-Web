@@ -23,15 +23,15 @@ const forma =
     position: relative;
     display: inline-block;
     flex: none;
-    width: 27px;
-    height: 19px;
+    width: 33px;
+    height: 23px;
     isolation: isolate;
   }
 
   .t {
     position: absolute;
-    width: 22px;
-    height: 15px;
+    width: 27px;
+    height: 18px;
   }
 
   /* El relleno con el color de fondo tapa la entrada de detrás */
@@ -41,14 +41,14 @@ const forma =
   }
 
   .delante {
-    top: 4px;
+    top: 5px;
     left: 0;
     z-index: 2;
   }
 
   .atras {
     top: 0;
-    left: 5px;
+    left: 6px;
     z-index: 1;
     opacity: 0.75;
   }
@@ -71,7 +71,7 @@ const forma =
     }
     45% {
       z-index: 1;
-      transform: translate(9px, -6px) rotate(12deg);
+      transform: translate(11px, -7px) rotate(12deg);
     }
     50% {
       z-index: 3;
@@ -79,7 +79,7 @@ const forma =
     100% {
       z-index: 3;
       opacity: 1;
-      transform: translate(-5px, 4px);
+      transform: translate(-6px, 5px);
     }
   }
 
@@ -95,7 +95,7 @@ const forma =
     100% {
       z-index: 0;
       opacity: 0.75;
-      transform: translate(5px, -4px);
+      transform: translate(6px, -5px);
     }
   }
 </style>

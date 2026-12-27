@@ -4,6 +4,7 @@
  * con los botones o deslizando el dedo. Sin fechas, muestra un aviso con enlace a Instagram.
  */
 import Icono from '../Icono.astro';
+import Puntos from '../Puntos.astro';
 import Tickets from '../Tickets.astro';
 import TicketRoto from '../TicketRoto.astro';
 import { proximosBolos, fechaBolo, enGrupos } from '../../data/bolos';
@@ -60,6 +61,7 @@ const paginas = enGrupos(bolos, POR_PAGINA);
 
           {paginas.length > 1 && (
             <div class="controles">
+              <Puntos total={paginas.length} nombre="Páginas de la agenda" class="puntos-agenda" />
               <button type="button" class="boton-linea flecha" data-ir="-1" aria-label="Fechas anteriores" disabled>
                 <Icono nombre="flecha-izq" />
               </button>
@@ -315,17 +317,35 @@ const paginas = enGrupos(bolos, POR_PAGINA);
 
     .entradas {
       flex: none;
-      gap: 8px;
-      padding: 0;
-      border: 0;
-      font-size: 14px;
-      text-decoration: underline;
+      gap: 7px;
+      min-height: 42px;
+      padding: 0 13px 0 11px;
+      font-size: 13px;
     }
 
+    /* Los puntos arriba y, debajo, siempre en una sola línea: flecha, posición y siguiente */
     .controles {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) minmax(0, max-content);
       gap: 10px;
       margin-top: 8px;
-      padding-top: 20px;
+      padding-top: 10px;
+    }
+
+    .controles :global(.puntos-agenda) {
+      grid-column: 1 / -1;
+    }
+
+    .controles .indicador {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .controles [data-ir='1'] {
+      min-width: 186px;
+      padding-inline: 14px;
+      font-size: 15px;
+      white-space: nowrap;
     }
 
     .vacia {
@@ -334,6 +354,29 @@ const paginas = enGrupos(bolos, POR_PAGINA);
 
     .vacia .boton {
       align-self: stretch;
+    }
+  }
+
+  @media (max-width: 350px) {
+    /* Pantallas muy estrechas: el botón se queda solo con el texto */
+    .entradas {
+      padding-inline: 11px;
+    }
+
+    .entradas :global(.tickets),
+    .entradas :global(.roto),
+    .entradas :global(svg) {
+      display: none;
+    }
+
+    .controles [data-ir='1'] {
+      min-width: 0;
+      padding-inline: 12px;
+      font-size: 13px;
+    }
+
+    .controles [data-ir='1'] :global(svg) {
+      display: none;
     }
   }
 </style>
@@ -352,15 +395,23 @@ const paginas = enGrupos(bolos, POR_PAGINA);
     const total = Number(agenda.dataset.total);
     let actual = 0;
 
+    const puntos = agenda.querySelector('.puntos');
+    puntos?.addEventListener('click', (e) => {
+      const punto = (e.target as Element).closest<HTMLElement>('[data-punto]');
+      if (punto) ir(Number(punto.dataset.punto));
+    });
+
     const ir = (n: number) => {
       if (n < 0 || n >= paginas.length) return;
+      if (n !== actual) puntos?.classList.add('usado');
+      puntos?.querySelectorAll<HTMLElement>('[data-punto]').forEach((p, i) => (i === n ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
       actual = n;
       pista.style.transform = `translateX(${-100 * n}%)`;
       paginas.forEach((p, i) => (p.inert = i !== n));
 
       const desde = n * porPagina + 1;
       const hasta = Math.min(total, desde + porPagina - 1);
-      if (rango) rango.textContent = `${desde}–${hasta}`;
+      if (rango) rango.textContent = desde === hasta ? `${desde}` : `${desde}–${hasta}`;
       if (anterior) anterior.disabled = n === 0;
 
       if (siguiente && textoSiguiente) {

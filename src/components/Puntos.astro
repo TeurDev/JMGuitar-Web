@@ -1,0 +1,104 @@
+---
+/**
+ * Puntos de página (solo móvil): cuántas páginas hay y en cuál estás, con una flecha que
+ * invita a deslizar. La flecha desaparece en cuanto se pasa de página una vez.
+ * Los scripts de cada lista marcan el punto activo con aria-current="true".
+ */
+interface Props {
+  total: number;
+  nombre: string;
+  class?: string;
+}
+
+const { total, nombre, class: clase } = Astro.props;
+---
+
+{
+  total > 1 && (
+    <div class:list={['puntos', clase]} role="group" aria-label={nombre} style={`--ancho:${total * 14 + 12}px`}>
+      {Array.from({ length: total }, (_, i) => (
+        <button type="button" data-punto={i} aria-label={`Página ${i + 1} de ${total}`} aria-current={i === 0 ? 'true' : undefined} />
+      ))}
+      <svg class="pista-desliza" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1 6h19M15 1l5 5-5 5" />
+      </svg>
+    </div>
+  )
+}
+
+<style>
+  .puntos {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .puntos {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  :global(html:not(.js)) .puntos {
+    display: none;
+  }
+
+  /* El punto es pequeño, pero la zona que se toca es grande */
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--fg);
+    opacity: 0.3;
+    transition:
+      width 0.35s,
+      opacity 0.35s,
+      background-color 0.35s;
+  }
+
+  button[aria-current='true']::before {
+    width: 22px;
+    background: var(--ac);
+    opacity: 1;
+  }
+
+  .pista-desliza {
+    position: absolute;
+    left: calc(50% + var(--ancho, 60px));
+    color: var(--mu);
+    animation: desliza 1.6s ease-in-out infinite;
+    transition: opacity 0.4s;
+  }
+
+  .puntos:global(.usado) .pista-desliza {
+    opacity: 0;
+    animation: none;
+  }
+
+  @keyframes desliza {
+    0%,
+    100% {
+      transform: translateX(-3px);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateX(6px);
+      opacity: 1;
+    }
+  }
+</style>
