@@ -322,30 +322,46 @@ const total = todos.length;
   if (lista && mas) {
     lista.addEventListener('scroll', () => lista.scrollLeft > 24 && aviso?.classList.add('usado'), { passive: true });
 
-    const NECESARIO = 56; // px que hay que tirar, con la lista ya al final, para que se encienda
-    const VUELTA = 18; // px de retroceso que bastan para arrepentirse
+    const RECORRIDO = 120; // px que hay que tirar, con la lista ya al final, para llenarla
+    const LLENAR = 1200; // ms que tarda como mínimo en llenarse, por muy rápido que se tire
+    const VACIAR = 450; // ms que tarda en vaciarse entera al volver atrás o soltar antes
 
     let inicioX = 0;
     let inicioY = 0;
     let tope: number | null = null; // dónde estaba el dedo al llegar al final de la lista
-    let extremo = 0; // punto más lejano (encendida) o más atrás (apagada tras arrepentirse)
-    let listo = false;
+    let destino = 0; // hasta dónde pide llenar el dedo (0 a 1)
+    let lleno = 0; // lo que lleva llena ahora mismo (0 a 1)
+    let cuadro = 0;
+    let antes = 0;
 
-    const pintar = (tiron: number) => {
-      mas.classList.toggle('listo', listo);
-      mas.style.setProperty('--tiron', String(Math.min(1, Math.max(0, tiron / NECESARIO))));
+    const pintar = () => {
+      mas.style.setProperty('--tiron', lleno.toFixed(3));
+      mas.classList.toggle('listo', lleno === 1);
     };
-    const reiniciar = () => {
+
+    // El color persigue al dedo sin pasar de una velocidad máxima; si el dedo se para a medias, se queda a medias
+    const avanzar = (ahora: number) => {
+      const ms = Math.min(50, ahora - antes);
+      antes = ahora;
+      lleno = lleno < destino ? Math.min(destino, lleno + ms / LLENAR) : Math.max(destino, lleno - ms / VACIAR);
+      pintar();
+      cuadro = lleno === destino ? 0 : requestAnimationFrame(avanzar);
+    };
+    const llevarA = (n: number) => {
+      destino = n;
+      if (cuadro || lleno === destino) return;
+      antes = performance.now();
+      cuadro = requestAnimationFrame(avanzar);
+    };
+    const soltar = () => {
       tope = null;
-      extremo = -Infinity;
-      listo = false;
-      pintar(0);
+      llevarA(0);
     };
 
     lista.addEventListener(
       'touchstart',
       (e) => {
-        reiniciar();
+        soltar();
         inicioX = e.touches[0].clientX;
         inicioY = e.touches[0].clientY;
       },
@@ -355,44 +371,36 @@ const total = todos.length;
     lista.addEventListener(
       'touchmove',
       (e) => {
-        if (e.touches.length > 1) return reiniciar();
+        if (e.touches.length > 1) return soltar();
         const { clientX: x, clientY: y } = e.touches[0];
-        const alFinal = lista.scrollLeft >= lista.scrollWidth - lista.clientWidth - 2;
 
         if (tope === null) {
           // Solo cuenta si el gesto es horizontal y la lista ya no da más de sí
+          const alFinal = lista.scrollLeft >= lista.scrollWidth - lista.clientWidth - 2;
           if (!alFinal || Math.abs(x - inicioX) < Math.abs(y - inicioY)) return;
           tope = x;
         }
 
-        const tiron = tope - x;
-        if (tiron < 0) return reiniciar();
-
-        if (listo) {
-          extremo = Math.max(extremo, tiron);
-          if (tiron < extremo - VUELTA) {
-            listo = false;
-            extremo = tiron;
-          }
-        } else {
-          if (extremo !== -Infinity) extremo = Math.min(extremo, tiron);
-          if (tiron >= NECESARIO && tiron >= extremo + VUELTA) {
-            listo = true;
-            extremo = tiron;
-          }
-        }
-        // Si se ha arrepentido, el color se vacía aunque el dedo siga lejos
-        pintar(listo || extremo === -Infinity ? tiron : 0);
+        // Lo que se tira de más no se acumula: al volver atrás empieza a vaciarse enseguida
+        tope = Math.min(tope, x + RECORRIDO);
+        if (tope < x) return soltar();
+        const parte = (tope - x) / RECORRIDO;
+        // Llena, aguanta un temblor pequeño del dedo sin apagarse
+        llevarA(parte > (lleno === 1 ? 0.92 : 0.99) ? 1 : parte);
       },
       { passive: true },
     );
 
     lista.addEventListener('touchend', () => {
-      if (listo) location.href = mas.href;
-      else reiniciar();
+      if (lleno === 1 && destino === 1) location.href = mas.href;
+      else soltar();
     });
-    lista.addEventListener('touchcancel', reiniciar);
+    lista.addEventListener('touchcancel', soltar);
     // Al volver con el botón "atrás", la tarjeta no se queda encendida
-    addEventListener('pageshow', reiniciar);
+    addEventListener('pageshow', () => {
+      lleno = 0;
+      soltar();
+      pintar();
+    });
   }
 </script>
