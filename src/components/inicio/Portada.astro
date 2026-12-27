@@ -20,7 +20,7 @@ import { rutas, url } from '../../lib/url';
       <div class="acciones">
         <a href={rutas.contacto} class="boton">Contratar</a>
         <a href={rutas.clases} class="boton-linea">Clases de guitarra</a>
-        <a href={site.redes.instagram.url} class="boton-linea solo-movil"><Icono nombre="instagram" grosor={2.2} />Instagram</a>
+        <a href={site.redes.instagram.url} class="boton-linea ig" aria-label="Instagram"><Icono nombre="instagram" grosor={2.2} /><span>Instagram</span></a>
         <button type="button" class="riff activa-linea" id="riff" aria-pressed="false">
           <Icono nombre="play" tamano={22} class="riff-play" />
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -83,6 +83,17 @@ import { rutas, url } from '../../lib/url';
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+  }
+
+  /* Instagram: en ordenador, un círculo con el icono; en móvil, un botón con su nombre */
+  .ig {
+    flex: none;
+    width: 48px;
+    padding: 0;
+  }
+
+  .ig span {
+    display: none;
   }
 
   .riff {
@@ -317,6 +328,10 @@ import { rutas, url } from '../../lib/url';
       flex: 1;
       padding-inline: 8px;
       font-size: 15px;
+    }
+
+    .acciones .ig span {
+      display: inline;
     }
 
     .riff {

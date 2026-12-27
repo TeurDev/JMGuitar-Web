@@ -16,7 +16,6 @@ const total = todos.length;
     <div class="cabeza revela">
       <p class="antetitulo">Setlist</p>
       <h2 class="display titulo-seccion">Próximos bolos</h2>
-      {bolos.length > 0 && <p class="tenue solo-movil desliza">Desliza →</p>}
     </div>
 
     <div class="lista revela">
@@ -53,6 +52,16 @@ const total = todos.length;
           <p class="tenue">Nuevas fechas muy pronto.</p>
         )
       }
+      {
+        bolos.length > 1 && (
+          <p class="tenue solo-movil desliza" aria-hidden="true">
+            Desliza
+            <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 6h19M15 1l5 5-5 5" />
+            </svg>
+          </p>
+        )
+      }
       <a href={rutas.directo} class="todos activa-linea solo-escritorio">
         <span class="subraya">Ver todos los bolos</span> <span class="flecha" aria-hidden="true">→</span>
       </a>
@@ -81,9 +90,37 @@ const total = todos.length;
     gap: 14px;
   }
 
+  /* Aviso bajo las tarjetas: se va en cuanto se desliza una vez */
   .desliza {
-    margin: 0;
+    margin: 16px 0 0;
     font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    transition: opacity 0.4s;
+  }
+
+  .desliza svg {
+    margin-left: 6px;
+    vertical-align: -1px;
+    animation: empuja 1.6s ease-in-out infinite;
+  }
+
+  .desliza.usado {
+    opacity: 0;
+  }
+
+  .desliza.usado svg {
+    animation: none;
+  }
+
+  @keyframes empuja {
+    0%,
+    100% {
+      transform: translateX(-3px);
+    }
+    50% {
+      transform: translateX(6px);
+    }
   }
 
   .lista {
@@ -186,6 +223,7 @@ const total = todos.length;
       margin-inline: -20px;
       padding-inline: 20px;
       overflow-x: auto;
+      overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       scroll-padding-inline: 20px;
       scrollbar-width: none;
@@ -242,9 +280,26 @@ const total = todos.length;
       width: 104px;
       border: 1px solid var(--ln);
       border-radius: 14px;
-      background: var(--bg-2);
+      /* Se va llenando de color al tirar (--tiron va de 0 a 1) */
+      background: linear-gradient(to left, color-mix(in srgb, var(--ac) 30%, var(--bg-2)) calc(var(--tiron, 0) * 100%), var(--bg-2) 0);
       color: var(--ac);
       text-decoration: none;
+      transition:
+        color 0.25s,
+        border-color 0.25s,
+        background-color 0.25s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Lista para soltar: se enciende y la flecha tira hacia delante */
+    .mas a.listo {
+      border-color: var(--ac);
+      background: var(--ac);
+      color: var(--on-ac);
+    }
+
+    .mas a.listo svg {
+      animation: empuja 0.7s ease-in-out infinite;
     }
 
     .mas .display {
@@ -253,7 +308,91 @@ const total = todos.length;
     }
 
     .lista :global(.todos-movil) {
-      margin-top: 36px;
+      margin-top: 18px;
     }
   }
 </style>
+
+<script>
+  // Móvil: aviso de "Desliza" y tirar de la última tarjeta para ir a En directo
+  const lista = document.querySelector<HTMLElement>('.bolos .tarjetas');
+  const mas = lista?.querySelector<HTMLAnchorElement>('.mas a');
+  const aviso = document.querySelector<HTMLElement>('.bolos .desliza');
+
+  if (lista && mas) {
+    lista.addEventListener('scroll', () => lista.scrollLeft > 24 && aviso?.classList.add('usado'), { passive: true });
+
+    const NECESARIO = 56; // px que hay que tirar, con la lista ya al final, para que se encienda
+    const VUELTA = 18; // px de retroceso que bastan para arrepentirse
+
+    let inicioX = 0;
+    let inicioY = 0;
+    let tope: number | null = null; // dónde estaba el dedo al llegar al final de la lista
+    let extremo = 0; // punto más lejano (encendida) o más atrás (apagada tras arrepentirse)
+    let listo = false;
+
+    const pintar = (tiron: number) => {
+      mas.classList.toggle('listo', listo);
+      mas.style.setProperty('--tiron', String(Math.min(1, Math.max(0, tiron / NECESARIO))));
+    };
+    const reiniciar = () => {
+      tope = null;
+      extremo = -Infinity;
+      listo = false;
+      pintar(0);
+    };
+
+    lista.addEventListener(
+      'touchstart',
+      (e) => {
+        reiniciar();
+        inicioX = e.touches[0].clientX;
+        inicioY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+
+    lista.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length > 1) return reiniciar();
+        const { clientX: x, clientY: y } = e.touches[0];
+        const alFinal = lista.scrollLeft >= lista.scrollWidth - lista.clientWidth - 2;
+
+        if (tope === null) {
+          // Solo cuenta si el gesto es horizontal y la lista ya no da más de sí
+          if (!alFinal || Math.abs(x - inicioX) < Math.abs(y - inicioY)) return;
+          tope = x;
+        }
+
+        const tiron = tope - x;
+        if (tiron < 0) return reiniciar();
+
+        if (listo) {
+          extremo = Math.max(extremo, tiron);
+          if (tiron < extremo - VUELTA) {
+            listo = false;
+            extremo = tiron;
+          }
+        } else {
+          if (extremo !== -Infinity) extremo = Math.min(extremo, tiron);
+          if (tiron >= NECESARIO && tiron >= extremo + VUELTA) {
+            listo = true;
+            extremo = tiron;
+          }
+        }
+        // Si se ha arrepentido, el color se vacía aunque el dedo siga lejos
+        pintar(listo || extremo === -Infinity ? tiron : 0);
+      },
+      { passive: true },
+    );
+
+    lista.addEventListener('touchend', () => {
+      if (listo) location.href = mas.href;
+      else reiniciar();
+    });
+    lista.addEventListener('touchcancel', reiniciar);
+    // Al volver con el botón "atrás", la tarjeta no se queda encendida
+    addEventListener('pageshow', reiniciar);
+  }
+</script>
