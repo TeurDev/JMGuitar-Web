@@ -12,6 +12,10 @@
     "detalle": "Guitarrista sustituto · La Madrugá Tour"
   },
   {
+    "nombre": "Gira de prueba",
+    "detalle": "Ejemplo · 2026"
+  },
+  {
     "nombre": "[Sala]",
     "detalle": "[Ciudad · año]",
     "oculto": true

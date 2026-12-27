@@ -2,7 +2,6 @@
 /** Los 4 próximos bolos. En móvil, tarjetas que se deslizan. */
 import { proximosBolos, fechaBolo } from '../../data/bolos';
 import { rutas } from '../../lib/url';
-import Icono from '../Icono.astro';
 import Tickets from '../Tickets.astro';
 import TicketRoto from '../TicketRoto.astro';
 import EnlaceFila from '../EnlaceFila.astro';
@@ -43,7 +42,10 @@ const total = todos.length;
             ))}
             <li class="solo-movil mas">
               <a href={rutas.directo} aria-label={`Ver todos los bolos (${total})`}>
-                <Icono nombre="flecha-der" tamano={26} grosor={2} />
+                {total > bolos.length && <span class="display">+{total - bolos.length}</span>}
+                <svg width="34" height="16" viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 8h31M25 1l7 7-7 7" />
+                </svg>
               </a>
             </li>
           </ul>
@@ -224,24 +226,30 @@ const total = todos.length;
       translate: 0 4px;
     }
 
-    /* Al final de las tarjetas: un botón redondo que lleva a todos los bolos */
+    /* Al final: una tarjeta más, estrecha, con las fechas que quedan y una flecha a En directo */
     .tarjetas .mas {
       display: flex !important;
       flex: none;
-      align-items: center;
-      padding-inline: 12px 20px;
       scroll-snap-align: end;
     }
 
     .mas a {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 60px;
-      height: 60px;
-      border: 1px solid var(--fg);
-      border-radius: 50%;
-      color: var(--fg);
+      gap: 14px;
+      width: 104px;
+      border: 1px solid var(--ln);
+      border-radius: 14px;
+      background: var(--bg-2);
+      color: var(--ac);
+      text-decoration: none;
+    }
+
+    .mas .display {
+      font-size: 34px;
+      line-height: 1;
     }
 
     .lista :global(.todos-movil) {
