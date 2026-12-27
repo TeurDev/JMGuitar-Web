@@ -18,6 +18,15 @@ export function estiloActual(): Estilo {
   return esEstilo(v) ? v : estiloPorDefecto;
 }
 
+/** Logo de la pestaña. Se cambia el elemento entero: así todos los navegadores lo refrescan. */
+function cambiarFavicon(estilo: Estilo) {
+  const actual = document.getElementById('favicon') as HTMLLinkElement | null;
+  if (!actual) return;
+  const nuevo = actual.cloneNode() as HTMLLinkElement;
+  nuevo.href = actual.href.replace(/favicon-\w+\.svg/, `favicon-${estilo}.svg`);
+  if (nuevo.href !== actual.href) actual.replaceWith(nuevo);
+}
+
 function sincronizar(estilo: Estilo) {
   document.querySelectorAll<HTMLButtonElement>('[data-estilo-boton]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.estiloBoton === estilo));
@@ -40,6 +49,7 @@ function aplicar(estilo: Estilo) {
   } catch {
     /* sin almacenamiento: no pasa nada */
   }
+  cambiarFavicon(estilo);
   sincronizar(estilo);
   document.dispatchEvent(new CustomEvent<Estilo>('estilo:cambio', { detail: estilo }));
 }

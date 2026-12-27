@@ -1,0 +1,57 @@
+---
+/**
+ * Adorno de la sección de patrocinadores, en el color del estilo activo.
+ * - "grande": centrada; una arriba y otra abajo (ordenador).
+ * - "izquierda" y "derecha": pequeñas, a los lados del título, como un paréntesis (móvil).
+ */
+interface Props {
+  tipo: 'grande' | 'izquierda' | 'derecha';
+}
+
+const { tipo } = Astro.props;
+const atributos = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+
+{
+  tipo === 'grande' ? (
+    <svg class="serpentina grande" viewBox="0 0 400 36" {...atributos}>
+      <path d="M200 20C186 4 164 4 160 16C157 27 172 30 175 21C178 10 150 4 128 16C106 28 84 26 70 16C58 8 36 10 6 16" /><path d="M200 20C214 4 236 4 240 16C243 27 228 30 225 21C222 10 250 4 272 16C294 28 316 26 330 16C342 8 364 10 394 16" /><circle cx="200" cy="20" r="3.4" fill="currentColor" stroke="none" />
+    </svg>
+  ) : (
+    <svg class:list={['serpentina', 'lado', tipo]} viewBox="0 0 120 30" {...atributos}>
+      <path d="M4 16C22 6 38 6 50 15C62 24 78 26 88 17C96 9 88 2 82 8C76 15 92 26 116 12" />
+    </svg>
+  )
+}
+
+<style>
+  .serpentina {
+    display: block;
+    color: var(--ac);
+  }
+
+  .grande {
+    width: min(560px, 100%);
+    height: auto;
+  }
+
+  .lado {
+    display: none;
+    flex: 0 1 104px;
+    height: auto;
+  }
+
+  .derecha {
+    transform: scaleX(-1);
+  }
+
+  @media (max-width: 899px) {
+    .grande {
+      display: none;
+    }
+
+    .lado {
+      display: block;
+    }
+  }
+</style>

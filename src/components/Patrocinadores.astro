@@ -2,7 +2,7 @@
 /**
  * Fila de patrocinadores para el pie. Logos (o nombres) en el color del estilo activo.
  */
-import Onda from './Onda.astro';
+import Serpentina from './Serpentina.astro';
 import { patrocinadores } from '../data/patrocinadores';
 
 const { titulo, broma, lista } = patrocinadores;
@@ -14,8 +14,14 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
 {
   lista.length > 0 && (
     <section class="patrocinadores" aria-label={titulo || 'Patrocinadores'}>
-      <Onda />
-      {titulo && <p class="titulo">{titulo}</p>}
+      <Serpentina tipo="grande" />
+      {titulo && (
+        <div class="cabeza">
+          <Serpentina tipo="izquierda" />
+          <p class="titulo">{titulo}</p>
+          <Serpentina tipo="derecha" />
+        </div>
+      )}
       <ul class="lista" role="list">
         {lista.map((p) => (
           <li>
@@ -33,7 +39,7 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
         ))}
       </ul>
       {broma && <p class="broma">{broma}</p>}
-      <Onda />
+      <Serpentina tipo="grande" />
     </section>
   )
 }
@@ -46,6 +52,14 @@ const mascara = (url: string) => `-webkit-mask-image:url("${url}");mask-image:ur
     gap: 26px;
     padding-block: 48px 8px;
     text-align: center;
+  }
+
+  .cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
   }
 
   .titulo {

@@ -1,0 +1,85 @@
+---
+/**
+ * Entrada agotada: una entrada partida por la línea de puntos.
+ * Al pasar el ratón por el enlace que la contiene (clase "con-ticket-roto"), se termina de rasgar.
+ */
+---
+
+<span class="roto" aria-hidden="true">
+  <svg viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path class="izq" d="M17 2.5H4A1.5 1.5 0 0 0 2.5 4v4a2 2 0 0 1 0 4v4A1.5 1.5 0 0 0 4 17.5h13l-1.3-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5z"></path>
+    <path class="der" d="M20 2.5h12A1.5 1.5 0 0 1 33.5 4v4a2 2 0 0 0 0 4v4a1.5 1.5 0 0 1-1.5 1.5H20l-1.3-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5z"></path>
+  </svg>
+</span>
+
+<style>
+  .roto {
+    display: inline-block;
+    flex: none;
+    width: 36px;
+    height: 20px;
+  }
+
+  .roto svg {
+    display: block;
+    width: 36px;
+    height: 20px;
+    overflow: visible;
+  }
+
+  .izq,
+  .der {
+    transform-box: fill-box;
+  }
+
+  .izq {
+    transform: rotate(-5deg);
+    transform-origin: 100% 100%;
+  }
+
+  .der {
+    transform: rotate(5deg);
+    transform-origin: 0 100%;
+  }
+
+  @media (hover: hover) {
+    :global(.con-ticket-roto:hover) .izq {
+      animation: rasga-izq 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+    }
+
+    :global(.con-ticket-roto:hover) .der {
+      animation: rasga-der 1.1s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+    }
+  }
+
+  /* Dos tirones cortos y se separa del todo */
+  @keyframes rasga-izq {
+    20% {
+      transform: translateX(1px) rotate(0);
+    }
+    40% {
+      transform: rotate(-9deg);
+    }
+    55% {
+      transform: rotate(-6deg);
+    }
+    100% {
+      transform: translate(-3px, 2px) rotate(-20deg);
+    }
+  }
+
+  @keyframes rasga-der {
+    20% {
+      transform: translateX(-1px) rotate(0);
+    }
+    40% {
+      transform: rotate(9deg);
+    }
+    55% {
+      transform: rotate(6deg);
+    }
+    100% {
+      transform: translate(3px, 2px) rotate(20deg);
+    }
+  }
+</style>

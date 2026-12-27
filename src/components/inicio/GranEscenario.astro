@@ -20,7 +20,7 @@ const destacado = trayectoria[0];
     </div>
     <div class="texto revela">
       <h2 class="display">De la sala pequeña al gran escenario</h2>
-      <p class="tenue">Con {destacado.nombre} · {destacado.detalle}</p>
+      <p class="tenue">Con {destacado.nombre}{destacado.detalle && ` · ${destacado.detalle}`}</p>
     </div>
   </div>
 </section>

@@ -97,7 +97,7 @@ Cada patrocinador es un bloque `{ ... }` con `nombre`, `web`, `instagram`, `logo
 
 ### Precios (`clases.json`)
 
-Si al final no se publican precios, deja la lista vacía (`"precios": []`) y la sección desaparece de la página de clases.
+Los precios están guardados pero no se publican: para enseñarlos, rellénalos y pon `"mostrarPrecios": true`. En `trayectoria.json`, lo que lleva `"oculto": true` tampoco sale; al rellenarlo, borra esa línea.
 
 ### Formulario de contacto
 

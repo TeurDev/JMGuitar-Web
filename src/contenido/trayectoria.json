@@ -1,22 +1,29 @@
 [
   {
     "nombre": "Julio Iglesias Jr.",
-    "detalle": "[Gira y año]"
+    "detalle": ""
   },
   {
     "nombre": "Guille Toledano",
     "detalle": "El Toledano Tour · 2026-2027"
   },
   {
+    "nombre": "Delaossa",
+    "detalle": ""
+  },
+  {
     "nombre": "[Sala]",
-    "detalle": "[Ciudad · año]"
+    "detalle": "[Ciudad · año]",
+    "oculto": true
   },
   {
     "nombre": "[Festival]",
-    "detalle": "[Año]"
+    "detalle": "[Año]",
+    "oculto": true
   },
   {
     "nombre": "[Artista]",
-    "detalle": "[Año]"
+    "detalle": "[Año]",
+    "oculto": true
   }
 ]

@@ -25,7 +25,7 @@ import { rutas } from '../lib/url';
           trayectoria.map((t) => (
             <li>
               <span class="display">{t.nombre}</span>
-              <span class="tenue">{t.detalle}</span>
+              {t.detalle && <span class="tenue">{t.detalle}</span>}
             </li>
           ))
         }

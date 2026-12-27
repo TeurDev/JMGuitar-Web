@@ -37,6 +37,7 @@
       "valor": "[Ciudad / zona]"
     }
   ],
+  "mostrarPrecios": false,
   "precios": [
     {
       "nombre": "Clase suelta",

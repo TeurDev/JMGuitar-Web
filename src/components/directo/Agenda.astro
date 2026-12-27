@@ -5,6 +5,7 @@
  */
 import Icono from '../Icono.astro';
 import Tickets from '../Tickets.astro';
+import TicketRoto from '../TicketRoto.astro';
 import { proximosBolos, fechaBolo, enGrupos } from '../../data/bolos';
 import { site } from '../../data/site';
 import { rutas } from '../../lib/url';
@@ -45,8 +46,8 @@ const paginas = enGrupos(bolos, POR_PAGINA);
                             {b.detalle && ` · ${b.detalle}`}
                           </span>
                         </div>
-                        <a class:list={['boton-linea entradas con-tickets', { agotado: b.agotado }]} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
-                          <Tickets />
+                        <a class:list={['boton-linea entradas', b.agotado ? 'agotado con-ticket-roto' : 'con-tickets']} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
+                          {b.agotado ? <TicketRoto /> : <Tickets />}
                           {b.agotado ? 'Agotado' : 'Entradas'}
                         </a>
                       </li>
@@ -251,7 +252,15 @@ const paginas = enGrupos(bolos, POR_PAGINA);
   }
 
   .agotado {
-    color: var(--mu);
+    border-color: var(--agotado);
+    color: var(--agotado);
+  }
+
+  @media (hover: hover) {
+    .agotado:hover {
+      border-color: var(--agotado);
+      background: color-mix(in srgb, var(--agotado) 14%, transparent);
+    }
   }
 
   @media (max-width: 899px) {

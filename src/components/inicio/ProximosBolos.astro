@@ -3,6 +3,7 @@
 import { proximosBolos, fechaBolo } from '../../data/bolos';
 import { rutas } from '../../lib/url';
 import Tickets from '../Tickets.astro';
+import TicketRoto from '../TicketRoto.astro';
 import EnlaceFila from '../EnlaceFila.astro';
 
 const todos = proximosBolos();
@@ -33,8 +34,8 @@ const total = todos.length;
                   {b.ciudad}
                   {b.detalle && <small>{b.detalle}</small>}
                 </span>
-                <a class:list={['entradas con-tickets', { agotado: b.agotado }]} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
-                  <Tickets />
+                <a class:list={['entradas', b.agotado ? 'agotado con-ticket-roto' : 'con-tickets']} href={b.entradas || rutas.contacto} {...(b.entradas ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${b.agotado ? 'Agotado' : 'Entradas'}: ${b.sala}, ${b.ciudad}`}>
+                  {b.agotado ? <TicketRoto /> : <Tickets />}
                   {b.agotado ? 'Agotado' : 'Entradas'}
                 </a>
               </li>
@@ -155,7 +156,7 @@ const total = todos.length;
   }
 
   .agotado {
-    color: var(--mu);
+    color: var(--agotado);
   }
 
   @media (max-width: 899px) {

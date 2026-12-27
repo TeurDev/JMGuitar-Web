@@ -33,7 +33,9 @@ const imagenSocial = Astro.site ? new URL(url('og.jpg'), Astro.site).href : unde
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     {canonica && <link rel="canonical" href={canonica} />}
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <!-- El logo de la pestaña cambia con el estilo. favicon.ico es para los navegadores sin SVG -->
+    <link rel="icon" id="favicon" href={url(`favicon-${estiloPorDefecto}.svg`)} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <meta name="theme-color" content="#120c08" />
 
     <meta property="og:type" content="website" />
@@ -41,6 +43,11 @@ const imagenSocial = Astro.site ? new URL(url('og.jpg'), Astro.site).href : unde
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     {imagenSocial && <meta property="og:image" content={imagenSocial} />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.nombre}, ${site.oficio.toLowerCase()}`} />
+    <meta property="og:site_name" content={site.nombre} />
+    {canonica && <meta property="og:url" content={canonica} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Aplica el estilo guardado antes de pintar, para que no haya parpadeo -->
@@ -50,7 +57,11 @@ const imagenSocial = Astro.site ? new URL(url('og.jpg'), Astro.site).href : unde
         d.classList.add('js');
         try {
           var e = localStorage.getItem('jm-estilo');
-          if (e === 'jazz' || e === 'blues' || e === 'rock') d.dataset.estilo = e;
+          if (e === 'jazz' || e === 'blues' || e === 'rock') {
+            d.dataset.estilo = e;
+            var i = document.getElementById('favicon');
+            i.href = i.href.replace(/favicon-\w+\.svg/, 'favicon-' + e + '.svg');
+          }
         } catch (x) {}
       })();
     </script>
