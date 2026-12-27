@@ -2,6 +2,7 @@
 import Icono from './Icono.astro';
 import Tira from './Tira.astro';
 import Patrocinadores from './Patrocinadores.astro';
+import SelloTeur from './SelloTeur.astro';
 import { site } from '../data/site';
 import { rutas } from '../lib/url';
 import { tiraInstagram } from '../data/fotos';
@@ -40,11 +41,7 @@ const otras = [
 
     <div class="legal">
       <span>© {new Date().getFullYear()} {site.nombre}</span>
-      {site.creditos.nombre && (
-        <span class="creditos">
-          Página web hecha por {site.creditos.url ? <a href={site.creditos.url} target="_blank" rel="noopener">{site.creditos.nombre}</a> : <b>{site.creditos.nombre}</b>}
-        </span>
-      )}
+      <SelloTeur />
       <nav class="enlaces-legales" aria-label="Información legal">
         <a href={rutas.avisoLegal}>Aviso legal</a>
         <span aria-hidden="true">|</span>
@@ -168,12 +165,6 @@ const otras = [
   .enlaces-legales {
     grid-column: 3;
     justify-self: end;
-  }
-
-  .creditos b,
-  .creditos a {
-    font-weight: 600;
-    color: var(--fg);
   }
 
   @media (max-width: 899px) {

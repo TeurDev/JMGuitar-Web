@@ -28,7 +28,7 @@ const esquema = z.object({
     youtube: enlace,
     tiktok: enlace,
   }),
-  // Quién ha hecho la web (sale en el pie). Sin enlace, sale solo el nombre
+  // Quién ha hecho la web (sale en el pie). Si falta alguno de los dos, no sale el sello
   creditos: z.object({ nombre: texto, url: enlace }),
 });
 
